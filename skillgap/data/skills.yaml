@@ -215,11 +215,12 @@ skills:
     examples:
       - Integrated GPT or Claude models into the product by calling the provider's API.
       - Sent requests to a hosted language model and handled rate limits, retries and streaming responses.
+    implies: [llms]
 
   - id: prompt-engineering
     name: Prompt engineering
     category: Generative AI
-    aliases: [prompt engineering, prompt design, few-shot prompting, chain-of-thought, system prompts, prompting]
+    aliases: [prompt engineering, prompt design, few-shot prompting, chain-of-thought, system prompts, prompting, prompts]
     description: Designing and iterating on instructions and examples given to a language model to get reliable output.
 
   - id: embeddings
@@ -250,6 +251,7 @@ skills:
     category: Generative AI
     aliases: [fine-tuning, fine tuning, finetuning, fine-tuned, lora, qlora, peft, instruction tuning, rlhf]
     description: Adapting a pretrained model to a task or domain by training it further on custom data.
+    implies: [llms]
 
   - id: ai-agents
     name: AI agents & tool use
@@ -263,12 +265,14 @@ skills:
     aliases: [langchain, llamaindex, llama index, langgraph, haystack, dspy, semantic kernel, crewai, autogen]
     description: Composing LLM applications with orchestration libraries such as LangChain or LlamaIndex.
     semantic: false
+    implies: [llms]
 
   - id: open-source-llms
     name: Open-source / local LLMs
     category: Generative AI
     aliases: [ollama, llama 2, llama 3, llama.cpp, vllm, mistral 7b, mixtral, open-source llm, open-source llms, local llm, self-hosted llm]
     description: Running and serving open-weight language models on your own hardware.
+    implies: [llms]
 
   - id: multimodal
     name: Multimodal AI
@@ -283,6 +287,8 @@ skills:
     category: AI quality & safety
     aliases: [llm evaluation, evals, eval harness, ragas, llm-as-a-judge, llm as a judge, hallucination rate, benchmarking llms]
     description: Measuring the quality of language model output with test sets, metrics and automated graders.
+    examples:
+      - Built evaluation sets and automated graders to measure the quality of LLM features.
 
   - id: ai-safety
     name: AI safety & guardrails

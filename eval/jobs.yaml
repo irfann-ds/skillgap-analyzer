@@ -1,0 +1,137 @@
+# Synthetic job descriptions with hand-labelled requirements.
+#   must / nice : taxonomy skill ids the job asks for, at that level
+#   extra       : tool names outside the taxonomy that the job asks for
+# Skills only mentioned in company blurbs, benefits or legal text must NOT be labelled.
+# split: dev = used for tuning, test = held out.
+
+jobs:
+  - id: j01-ai-engineer
+    split: dev
+    must: [python, llms, llm-apis, rag, vector-databases, prompt-engineering, rest-apis, git]
+    nice: [fine-tuning, docker, kubernetes, llm-evaluation]
+    extra: []
+    text: |
+      AI Engineer (m/f/d)
+      About us
+      We are a cloud-native fintech running everything on Kubernetes and AWS, serving 2 million customers.
+      Your responsibilities
+      - Build LLM-powered features such as a support assistant and document Q&A using RAG.
+      - Integrate the OpenAI and Anthropic APIs and design robust prompts.
+      - Expose features to our apps through REST APIs.
+      Requirements
+      - 3+ years of professional Python experience
+      - Hands-on experience with vector databases (e.g. pgvector, Pinecone)
+      - Comfortable with Git-based workflows and code review
+      Nice to have
+      - Experience fine-tuning open models
+      - Docker and Kubernetes
+      - Experience building evaluation sets for LLM features
+      What we offer
+      - Learning budget for courses on cloud and machine learning
+      - Free Python conference tickets and a MacBook Pro
+      - 30 days of vacation
+
+  - id: j02-data-analyst
+    split: dev
+    must: [sql, statistics]
+    nice: [python, r-lang]
+    extra: [Looker, Tableau, dbt, Snowflake, BigQuery]
+    text: |
+      Data Analyst, Growth
+      You will turn product data into decisions for our marketing and product teams.
+      What you'll do
+      - Own weekly growth reporting and dashboards in Looker or Tableau.
+      - Design and evaluate A/B tests together with product managers.
+      - Model data in our warehouse (dbt, Snowflake, BigQuery).
+      What we're looking for
+      - Advanced SQL, including window functions
+      - Solid understanding of statistics and experiment design
+      - Python or R for analysis is a plus
+      - Excellent communication skills in English
+      Benefits
+      - Hybrid work, gym membership, and a yearly team offsite
+
+  - id: j03-backend
+    split: dev
+    must: [java, rest-apis, sql, docker, testing]
+    nice: [kubernetes, cloud, ci-cd]
+    extra: [Kafka, RabbitMQ]
+    text: |
+      Backend Developer
+      Your tasks:
+      - Develop and maintain microservices in Java with Spring Boot
+      - Design RESTful APIs consumed by our web and mobile clients
+      - Write unit and integration tests for everything you ship
+      Your profile:
+      - Several years of experience with Java and relational databases such as PostgreSQL
+      - Experience packaging services with Docker
+      - Familiarity with event streaming (e.g. Kafka, RabbitMQ) is a plus
+      Nice to have:
+      - Kubernetes, AWS, GitHub Actions
+      Our company:
+      We build software for 400 hospitals. Equal opportunity employer; we welcome all applicants regardless of background.
+
+  - id: j04-ml-engineer
+    split: test
+    must: [python, pytorch, machine-learning, deep-learning, mlops, docker, sql]
+    nice: [cloud, kubernetes, computer-vision]
+    extra: [Airflow, Spark]
+    text: |
+      Machine Learning Engineer
+      The role
+      You'll train, ship and monitor the models behind our quality-inspection product.
+      What you'll bring
+      - Strong Python and PyTorch
+      - A track record of taking machine learning models from notebook to production, including monitoring and retraining
+      - Experience with deep neural networks
+      - Docker and solid SQL
+      - Data pipelines with tools such as Airflow or Spark
+      Bonus points
+      - Experience with GCP or AWS
+      - Kubernetes
+      - Background in image-based defect detection
+      Why join us
+      We are an AI-first company with a generous budget for GPUs, conferences and Python courses.
+
+  - id: j05-llm-platform
+    split: test
+    must: [python, llms, ai-agents, llm-evaluation, ai-safety, rest-apis]
+    nice: [cost-optimization, open-source-llms]
+    extra: []
+    text: |
+      Senior Engineer, LLM Platform
+      About the team
+      The platform team gives every product team safe, reliable access to large language models.
+      In this role you will
+      - Build the framework product teams use to let models call internal tools and complete multi-step tasks.
+      - Create automated test suites that grade model answers and catch quality regressions before release.
+      - Protect our systems against prompt injection and stop personal data from reaching model providers.
+      - Provide HTTP endpoints that every product team can call.
+      You have
+      - Excellent Python and production experience with LLMs
+      Preferred qualifications
+      - Experience reducing inference cost and latency
+      - Experience serving open-weight models on our own GPUs
+      Compensation
+      The salary range is 90,000 - 120,000 EUR plus equity.
+
+  - id: j06-frontend
+    split: test
+    must: [javascript, testing, git]
+    nice: [docker, rest-apis]
+    extra: [React, Next.js, Tailwind, Bootstrap, Jest, Playwright, Figma]
+    text: |
+      Frontend Engineer
+      What you'll do
+      - Build our customer dashboard with React and Next.js
+      - Turn designs from Figma into accessible, responsive UI
+      Requirements
+      - Strong TypeScript
+      - Experience with automated testing (Jest, Playwright)
+      - Comfortable with Git and pull-request reviews
+      - Styling with CSS frameworks such as Tailwind or Bootstrap
+      Nice to have
+      - Experience with Docker
+      - Experience integrating REST APIs
+      About us
+      We are a team of 25 engineers in Berlin. Our backend is Python and Go on Kubernetes.

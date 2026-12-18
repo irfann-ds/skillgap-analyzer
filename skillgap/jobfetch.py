@@ -1,0 +1,164 @@
+"""Fetch a job description from a URL.
+
+Strategy, most reliable first:
+1. schema.org JobPosting JSON-LD, which most career sites embed for Google Jobs
+   (Greenhouse, Lever, Workday, Personio, SmartRecruiters, StepStone, ...).
+2. Main-content extraction of the page with trafilatura.
+
+Sites that need a login or JavaScript (LinkedIn, Indeed, Glassdoor) usually
+block this; the caller should then ask the user to paste the text.
+"""
+
+from __future__ import annotations
+
+import html
+import ipaddress
+import json
+import socket
+from dataclasses import dataclass
+from urllib.parse import urlparse
+
+import requests
+import trafilatura
+from lxml import html as lxml_html
+
+MAX_BYTES = 3_000_000
+TIMEOUT = 15
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 SkillGapAnalyzer",
+    "Accept-Language": "en,de;q=0.8",
+}
+LOGIN_WALLED = ("linkedin.com", "indeed.", "glassdoor.", "xing.com")
+
+
+class JobFetchError(Exception):
+    """A message that can be shown to the user as-is."""
+
+
+@dataclass
+class JobPosting:
+    title: str
+    company: str
+    text: str
+    source: str   # "json-ld" | "page" | "pasted"
+    url: str = ""
+
+
+def _check_url(url: str) -> str:
+    url = url.strip()
+    if "://" not in url:
+        url = "https://" + url
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise JobFetchError("Please enter a valid http(s) link.")
+    # Don't let the server be used to reach internal machines (SSRF) once deployed.
+    try:
+        infos = socket.getaddrinfo(parsed.hostname, None)
+    except socket.gaierror:
+        raise JobFetchError(f"Could not find the website '{parsed.hostname}'.") from None
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            raise JobFetchError("That link points to a private network address.")
+    return url
+
+
+def fetch_job(url: str) -> JobPosting:
+    url = _check_url(url)
+    host = urlparse(url).hostname or ""
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT, stream=True, allow_redirects=True)
+        resp.raise_for_status()
+        raw = resp.raw.read(MAX_BYTES + 1, decode_content=True)
+    except requests.RequestException as e:
+        hint = " This site needs a login, so please paste the job text instead." if any(d in host for d in LOGIN_WALLED) else ""
+        raise JobFetchError(f"Could not open the link ({e.__class__.__name__}).{hint}") from None
+    if len(raw) > MAX_BYTES:
+        raise JobFetchError("That page is too large to be a job posting.")
+    page = raw.decode(resp.encoding or "utf-8", errors="replace")
+
+    posting = parse_job_page(page, url)
+    if len(posting.text) < 300:
+        hint = "This site needs a login" if any(d in host for d in LOGIN_WALLED) else "The page had almost no readable text"
+        raise JobFetchError(f"{hint}, so please paste the job description text instead.")
+    return posting
+
+
+def parse_job_page(page: str, url: str = "") -> JobPosting:
+    job = _from_json_ld(page)
+    if job:
+        job.url = url
+        return job
+    text = trafilatura.extract(page, include_comments=False, include_tables=True, favor_recall=True) or ""
+    meta = trafilatura.extract_metadata(page)
+    title = (meta.title if meta and meta.title else "") or ""
+    return JobPosting(title=title, company="", text=text.strip(), source="page", url=url)
+
+
+def _from_json_ld(page: str) -> JobPosting | None:
+    try:
+        tree = lxml_html.fromstring(page)
+    except (ValueError, lxml_html.etree.ParserError):
+        return None
+    for script in tree.xpath('//script[@type="application/ld+json"]'):
+        try:
+            data = json.loads(script.text_content(), strict=False)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        for item in _walk(data):
+            if _is_job_posting(item) and item.get("description"):
+                org = item.get("hiringOrganization") or {}
+                company = org.get("name", "") if isinstance(org, dict) else str(org)
+                return JobPosting(
+                    title=html.unescape(str(item.get("title", ""))).strip(),
+                    company=html.unescape(company).strip(),
+                    text=html_to_text(str(item["description"])),
+                    source="json-ld",
+                )
+    return None
+
+
+def _walk(data):
+    if isinstance(data, list):
+        for x in data:
+            yield from _walk(x)
+    elif isinstance(data, dict):
+        yield data
+        for key in ("@graph", "mainEntity", "itemListElement"):
+            if key in data:
+                yield from _walk(data[key])
+
+
+def _is_job_posting(item: dict) -> bool:
+    t = item.get("@type")
+    return t == "JobPosting" or (isinstance(t, list) and "JobPosting" in t)
+
+
+def html_to_text(fragment: str) -> str:
+    """Job descriptions in JSON-LD are HTML (sometimes escaped twice). Keep list
+    items and headings on their own lines, because section structure matters."""
+    fragment = html.unescape(fragment) if "&lt;" in fragment else fragment
+    try:
+        tree = lxml_html.fromstring(f"<div>{fragment}</div>")
+    except (ValueError, lxml_html.etree.ParserError):
+        return fragment
+    for br in tree.iter("br"):
+        br.tail = "\n" + (br.tail or "")
+    for el in tree.iter("li"):
+        el.text = "• " + (el.text or "")
+    for el in tree.iter("p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "strong", "b"):
+        if el.tag in ("strong", "b") and el.getparent() is not None and el.getparent().tag != "p":
+            continue
+        el.tail = "\n" + (el.tail or "")
+    text = tree.text_content()
+    lines = [ln.strip() for ln in text.splitlines()]
+    out, blank = [], False
+    for ln in lines:
+        if ln:
+            out.append(ln)
+            blank = False
+        elif not blank:
+            out.append("")
+            blank = True
+    return "\n".join(out).strip()

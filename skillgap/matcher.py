@@ -63,8 +63,18 @@ class AliasMatcher:
         found: dict[str, Match] = {}
         lines = chunk(text, min_words=1)
         for line in lines:
+            hits = []   # (start, end, skill_id, alias)
             for skill_id, alias, pat in self._patterns:
-                if skill_id not in found and pat.search(line):
+                for m in pat.finditer(line):
+                    hits.append((m.start(), m.end(), skill_id, alias))
+            # Longest match wins: 'GitHub Actions' is CI/CD, not a mention of 'GitHub' (git)
+            hits.sort(key=lambda h: h[0] - h[1])
+            taken: list[tuple[int, int]] = []
+            for start, end, skill_id, alias in hits:
+                if any(start >= a and end <= b for a, b in taken):
+                    continue
+                taken.append((start, end))
+                if skill_id not in found:
                     found[skill_id] = Match(skill_id, "alias", 1.0, alias, line)
         if fuzzy:
             for line in lines:
@@ -76,6 +86,8 @@ class AliasMatcher:
                         gram = " ".join(words[i:i + n])
                         if gram in self._known:   # a real term for another skill, not a typo
                             continue
+                        if alias.startswith(gram) or gram.startswith(alias):
+                            continue   # 'prompt' vs 'prompting': another word form, not a typo
                         score = fuzz.ratio(alias, gram)
                         if score >= FUZZY_CUTOFF:
                             found[skill_id] = Match(skill_id, "fuzzy", score / 100, alias, line)
