@@ -62,6 +62,7 @@ class JobRequirements:
     evidence: dict[str, Match] = field(default_factory=dict)    # skill id -> where it was found
     extra_terms: dict[str, str] = field(default_factory=dict)   # term -> must|nice (not in taxonomy)
     sections: list[tuple[str, str]] = field(default_factory=list)  # (heading, must|nice|skip)
+    added: set[str] = field(default_factory=set)   # skill ids / terms the candidate added by hand
 
     def as_role(self) -> Role:
         return Role(id="job", name=self.title or "This job", requirements=dict(self.skills))

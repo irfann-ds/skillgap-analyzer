@@ -1,6 +1,6 @@
 # AI Engineer: which shared skills (skills.yaml ids) the role needs.
 #   must = core for the role (weight 2), nice = adds value (weight 1)
-# Based on the roadmap.sh AI Engineer topics in backend/data/roles/ai-engineer.json,
+# Based on the roadmap.sh AI Engineer topics,
 # reduced to skills an employer would actually screen for.
 name: AI Engineer
 skills:
