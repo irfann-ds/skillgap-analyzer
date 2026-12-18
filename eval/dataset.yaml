@@ -1,0 +1,162 @@
+# Synthetic evaluation resumes with hand-labelled skills (ids from skillgap/data/skills.yaml).
+#
+# labels = every taxonomy skill a recruiter reading the resume would say the
+# candidate has, however it is worded. Skills outside the taxonomy are ignored.
+#
+# split: dev  -> used to tune the semantic threshold
+#        test -> held out, only used to report final numbers
+#
+# These are written to cover different writing styles and known traps. They are
+# NOT a substitute for real resumes: add anonymised real ones as soon as possible.
+
+resumes:
+  - id: r01-ai-keywords
+    split: dev
+    labels: [python, llms, llm-apis, prompt-engineering, rag, vector-databases, embeddings, llm-frameworks, fastapi, docker, git, cloud, fine-tuning, hugging-face, pytorch, open-source-llms, deep-learning]
+    text: |
+      AI Engineer
+      Skills: Python, OpenAI API, Claude API, LangChain, LlamaIndex, RAG, Pinecone, FAISS, FastAPI, Docker, Git, AWS, Hugging Face, PyTorch, LoRA fine-tuning, prompt engineering, LLMs, embeddings
+      Experience
+      - Built a RAG chatbot over 40k support articles using LangChain and Pinecone.
+      - Fine-tuned Mistral 7B with QLoRA on Hugging Face for ticket classification.
+
+  - id: r02-llm-narrative
+    split: dev
+    labels: [python, llms, llm-apis, rag, embeddings, vector-databases, llm-evaluation, ai-agents, rest-apis, prompt-engineering, cost-optimization]
+    text: |
+      Software Engineer, Generative AI team
+      - Shipped an assistant that answers employee questions by first looking up the most relevant policy pages and then having GPT-4o write the answer from those pages only.
+      - Converted 2 million documents into numeric vectors and stored them in an index that returns the nearest neighbours in under 50 ms.
+      - Wrote a test suite of 300 real questions with reference answers and an automated grader to catch regressions whenever the instructions given to the model change.
+      - Let the model decide when to call our booking system and calendar to complete multi-step requests on its own.
+      - Exposed everything through HTTP endpoints consumed by the web and mobile apps. Written in Python.
+      - Cut monthly inference spend by 35% by caching repeated answers and routing simple questions to a smaller model.
+
+  - id: r03-data-analyst
+    split: dev
+    labels: [sql, numpy-pandas, statistics, python, git]
+    text: |
+      Data Analyst, Retail Insights
+      - Wrote complex queries with window functions and CTEs in PostgreSQL to build weekly sales reports.
+      - Cleaned and reshaped messy sales exports in pandas before loading them into Tableau dashboards.
+      - Designed and analysed A/B tests on checkout changes, reporting confidence intervals to product managers.
+      - Automated the monthly reporting with Python scripts kept in GitHub.
+      Tools: Excel, Tableau, Power BI, Jira
+
+  - id: r04-java-backend
+    split: dev
+    labels: [java, sql, docker, kubernetes, cloud, ci-cd, rest-apis, testing, git, linux]
+    text: |
+      Senior Backend Developer
+      - Developed payment microservices with Spring Boot exposing RESTful endpoints to 3 front-end teams.
+      - Containerized all services and ran them on Kubernetes (EKS) on AWS.
+      - Set up Jenkins pipelines that run JUnit and integration tests before every deploy.
+      - Tuned MySQL queries and indexes, reducing p95 latency from 800 ms to 120 ms.
+      - Day-to-day work on Ubuntu servers with Bash scripting; code reviewed through GitLab merge requests.
+
+  - id: r05-student-ml
+    split: dev
+    labels: [python, machine-learning, scikit-learn, deep-learning, tensorflow, computer-vision, numpy-pandas, statistics]
+    text: |
+      B.Sc. Computer Science, final-year student
+      Projects
+      - Predicted customer churn with logistic regression, random forest and gradient boosting in scikit-learn; best model reached 0.91 AUC.
+      - Trained a convolutional neural network in Keras to recognise 10 types of plant disease from leaf photos (94% accuracy).
+      - Explored a public housing dataset with NumPy and pandas and tested which features significantly affect price.
+      Languages: English, German (B1)
+
+  - id: r06-trap-nontech
+    split: dev
+    labels: []
+    text: |
+      Operations Manager, Global Logistics GmbH
+      - Coordinated 40 shipping containers per week between Hamburg and Rotterdam ports.
+      - Managed a team of 12 customer service agents and reacted to escalations within 2 hours.
+      - Worked with the R&D department on a go-to-market plan for a new packaging line.
+      - Produced a short promotional video clip for the trade fair.
+      - Ran the weekly rota and kept the warehouse floor plan up to date.
+
+  - id: r07-ml-engineer-mlops
+    split: dev
+    labels: [python, pytorch, mlops, docker, kubernetes, ci-cd, cloud, machine-learning, deep-learning, sql, testing, git]
+    text: |
+      Machine Learning Engineer
+      - Trained ranking models in PyTorch and served them behind a model serving layer handling 2k requests per second.
+      - Tracked experiments and model versions in MLflow and added drift alerts for production models.
+      - Packaged training jobs as Docker images, scheduled on Kubernetes in Google Cloud.
+      - GitHub Actions runs pytest and data validation on every pull request.
+      - Built feature pipelines in SQL (BigQuery) feeding XGBoost and deep learning models.
+
+  - id: r08-genai-product
+    split: test
+    labels: [python, llms, llm-apis, rag, embeddings, vector-databases, ai-agents, ai-safety, llm-evaluation, prompt-engineering, javascript, rest-apis, docker]
+    text: |
+      Product Engineer, AI features
+      - Built a contract-review copilot: documents are split into passages, turned into vectors with an embedding model and stored in Qdrant; the most relevant passages are given to Claude to draft the answer with citations.
+      - Designed the instructions and worked examples given to the model, iterating weekly with legal experts.
+      - Added defences against users trying to override the system instructions and automatic removal of personal data before anything is sent to the model.
+      - Measured answer quality on a fixed question set with an LLM-as-a-judge and tracked the hallucination rate per release.
+      - The assistant can open tickets and look up customer records by calling internal tools.
+      - Back end in Python, front end in TypeScript/React, shipped as Docker containers behind a REST API.
+
+  - id: r09-frontend
+    split: test
+    labels: [javascript, git, testing, rest-apis, ci-cd]
+    text: |
+      Frontend Developer
+      - Built a design system in React and TypeScript used by 6 product teams.
+      - Wrote unit tests with Jest and end-to-end tests with Playwright; coverage went from 30% to 85%.
+      - Integrated the dashboard with our REST APIs and added client-side caching.
+      - Set up GitHub Actions to lint, test and deploy previews for every pull request.
+
+  - id: r10-r-statistician
+    split: test
+    labels: [r-lang, statistics, sql, machine-learning, git]
+    text: |
+      Biostatistician
+      - Analysed clinical trial data in R (tidyverse, ggplot2) and wrote survival analyses for regulatory submissions.
+      - Fitted mixed-effects and Bayesian hierarchical models to estimate treatment effects.
+      - Built a gradient boosting model to predict patient dropout and explained it to clinicians.
+      - Pulled study data from SQL Server; analysis code versioned in Git.
+
+  - id: r11-nlp-research
+    split: test
+    labels: [python, nlp, deep-learning, pytorch, hugging-face, fine-tuning, llms, llm-evaluation, linux]
+    text: |
+      Research Assistant, NLP Lab
+      - Fine-tuned BERT and T5 models with the transformers library for named entity recognition in medical notes.
+      - Wrote training loops in PyTorch and ran them on the university GPU cluster through the Linux command line.
+      - Compared five open and closed large language models on a German question-answering benchmark I created.
+      - Implemented the data processing and tokenization pipeline in Python.
+
+  - id: r12-junior-typos
+    split: test
+    labels: [python, machine-learning, scikit-learn, numpy-pandas, sql, docker, kubernetes, statistics, deep-learning]
+    text: |
+      Junior Data Scientist
+      - Built clasification models with scikit lern and pandas to predict late deliveries.
+      - Learned the basics of Kubernets and Dockr while deploying a small model.
+      - Wrote SQL queries and did statistical analysis of delivery times.
+      - Completed an online course on neural networks with Python.
+
+  - id: r13-trap-service
+    split: test
+    labels: []
+    text: |
+      Customer Service Team Lead
+      - Supervised 15 support agents handling phone and chat enquiries.
+      - Reduced complaint resolution time by 20% by introducing a new escalation process.
+      - Trained new staff on the CRM system and on how to respond calmly to angry customers.
+      - Prepared monthly reports in Excel for the regional manager.
+
+  - id: r14-ai-paraphrased
+    split: test
+    labels: [python, llms, open-source-llms, fine-tuning, rag, embeddings, ai-agents, multimodal, cost-optimization, mlops, cloud]
+    text: |
+      AI Engineer
+      - Ran open-weight language models on our own GPUs with vLLM and reduced their memory use with 4-bit quantization.
+      - Adapted a base model to our domain by further training it on 20k internal examples with low-rank adapters.
+      - Built a search feature that finds documents by meaning rather than keywords and feeds the best matches to the model so answers quote our own knowledge base.
+      - Created an assistant that plans a sequence of steps and uses tools such as web search and a Python sandbox to finish research tasks.
+      - Added transcription of customer calls with Whisper and summarised them with the model.
+      - Deployed and monitored the models on Azure. All services written in Python.

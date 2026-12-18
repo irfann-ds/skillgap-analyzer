@@ -1,0 +1,303 @@
+# Shared skill taxonomy.
+# One entry per skill, reused by every role (a role only says which skills it
+# needs and how much). Later, job descriptions get mapped onto these same ids.
+#
+# Fields
+#   id           stable key, used by roles and labels
+#   name         display name
+#   category     grouping for reports
+#   aliases      case-insensitive phrases that mean this skill (layer 1)
+#   cs_aliases   case-SENSITIVE phrases, for short/ambiguous names like "R" or "Go"
+#   description  how a resume might describe the work, used by layer 2 (semantic)
+#   semantic     false = only trust exact aliases. Used for named tools/products:
+#                a meaning match on 'Kubernetes' just finds sentences about containers.
+#   examples     extra phrasings for layer 2, written generically (not copied from eval resumes)
+#   implies      other skill ids this one proves (PyTorch => Python)
+#
+# Draft written with an LLM, to be reviewed by hand.
+
+skills:
+  # ---------- Programming & tools ----------
+  - id: python
+    name: Python
+    category: Programming
+    aliases: [python, python3, cpython]
+    description: Writing software and scripts in the Python programming language.
+    semantic: false
+
+  - id: javascript
+    name: JavaScript / TypeScript
+    category: Programming
+    aliases: [javascript, typescript, node.js, nodejs, ecmascript, es6]
+    cs_aliases: [JS, TS]
+    description: Building web front ends or Node.js services in JavaScript or TypeScript.
+    semantic: false
+
+  - id: java
+    name: Java
+    category: Programming
+    aliases: [java, spring boot, jvm]
+    description: Developing applications in the Java programming language.
+    semantic: false
+
+  - id: r-lang
+    name: R
+    category: Programming
+    aliases: [rstudio, tidyverse, ggplot2, r programming, r language]
+    cs_aliases: [R]
+    description: Statistical analysis in the R language.
+    semantic: false
+
+  - id: sql
+    name: SQL
+    category: Data
+    aliases: [sql, postgresql, postgres, mysql, sqlite, t-sql, pl/sql, sql server]
+    description: Writing SQL queries, joins and aggregations against relational databases.
+
+  - id: git
+    name: Git & version control
+    category: Engineering practices
+    aliases: [git, github, gitlab, bitbucket, version control]
+    description: Version control with branches, pull requests and code review.
+
+  - id: linux
+    name: Linux & shell
+    category: Engineering practices
+    aliases: [linux, bash, shell scripting, ubuntu, unix, zsh]
+    description: Working on the Linux command line and writing shell scripts.
+
+  - id: testing
+    name: Software testing
+    category: Engineering practices
+    aliases: [pytest, unittest, unit testing, unit tests, integration tests, test-driven development, tdd]
+    description: Writing automated unit and integration tests for code.
+
+  # ---------- Backend & deployment ----------
+  - id: rest-apis
+    name: REST APIs
+    category: Backend
+    aliases: [rest api, rest apis, restful, api development, openapi, swagger]
+    description: Designing and building HTTP endpoints that other services or front ends call.
+    examples:
+      - Exposed the service through HTTP endpoints used by web and mobile clients.
+      - Built backend endpoints returning JSON for other teams to integrate with.
+
+  - id: fastapi
+    name: FastAPI
+    category: Backend
+    aliases: [fastapi, pydantic, uvicorn]
+    description: Building Python web APIs with the FastAPI framework.
+    semantic: false
+    implies: [python]
+
+  - id: flask-django
+    name: Flask / Django
+    category: Backend
+    aliases: [flask, django, django rest framework]
+    description: Building Python web applications with Flask or Django.
+    semantic: false
+    implies: [python]
+
+  - id: docker
+    name: Docker
+    category: Deployment
+    aliases: [docker, dockerfile, docker compose, docker-compose, containerization, containerized, containerised]
+    description: Packaging applications into containers so they run the same everywhere.
+    semantic: false
+
+  - id: kubernetes
+    name: Kubernetes
+    category: Deployment
+    aliases: [kubernetes, k8s, helm, eks, gke, aks]
+    description: Orchestrating and scaling containers across a cluster.
+    semantic: false
+
+  - id: cloud
+    name: Cloud platforms
+    category: Deployment
+    aliases: [aws, amazon web services, azure, gcp, google cloud, ec2, s3, lambda functions, cloud run, sagemaker, vertex ai, bedrock]
+    description: Deploying and running services on cloud infrastructure from AWS, Azure or Google Cloud.
+
+  - id: ci-cd
+    name: CI/CD
+    category: Deployment
+    aliases: [ci/cd, ci cd, github actions, gitlab ci, jenkins, continuous integration, continuous deployment, circleci]
+    description: Automated pipelines that build, test and deploy code on every change.
+
+  # ---------- Data & ML foundations ----------
+  - id: numpy-pandas
+    name: NumPy & pandas
+    category: Data
+    aliases: [numpy, pandas, dataframes, polars]
+    description: Cleaning, transforming and analysing tabular data in Python dataframes.
+    implies: [python]
+
+  - id: statistics
+    name: Statistics & probability
+    category: ML foundations
+    aliases: [statistics, statistical analysis, probability, hypothesis testing, a/b testing, regression analysis, bayesian]
+    description: Applying statistical methods such as hypothesis tests, confidence intervals and regression.
+    examples:
+      - Ran experiments and checked whether differences were statistically significant.
+      - Reported confidence intervals and effect sizes from controlled experiments.
+
+  - id: machine-learning
+    name: Machine learning
+    category: ML foundations
+    aliases: [machine learning, ml models, supervised learning, unsupervised learning, classification models, xgboost, lightgbm, random forest, gradient boosting]
+    description: Training and evaluating predictive models such as classifiers and regressors on data.
+
+  - id: scikit-learn
+    name: scikit-learn
+    category: ML foundations
+    aliases: [scikit-learn, scikit learn, sklearn]
+    description: Building classical machine learning pipelines with scikit-learn.
+    semantic: false
+    implies: [python]
+
+  - id: deep-learning
+    name: Deep learning
+    category: ML foundations
+    aliases: [deep learning, neural networks, neural network, cnn, cnns, rnn, lstm, transformers architecture, backpropagation]
+    description: Designing and training neural networks with many layers.
+
+  - id: pytorch
+    name: PyTorch
+    category: ML frameworks
+    aliases: [pytorch, torch, pytorch lightning]
+    description: Training neural networks with the PyTorch framework.
+    semantic: false
+    implies: [python, deep-learning]
+
+  - id: tensorflow
+    name: TensorFlow / Keras
+    category: ML frameworks
+    aliases: [tensorflow, keras, tf.keras]
+    description: Training neural networks with TensorFlow or Keras.
+    semantic: false
+    implies: [python, deep-learning]
+
+  - id: hugging-face
+    name: Hugging Face
+    category: ML frameworks
+    aliases: [hugging face, huggingface, transformers library, hf hub, hugging face transformers]
+    description: Loading, fine-tuning and sharing pretrained models from the Hugging Face hub.
+    semantic: false
+    implies: [python]
+
+  - id: nlp
+    name: Natural language processing
+    category: ML foundations
+    aliases: [nlp, natural language processing, text classification, named entity recognition, ner, sentiment analysis, spacy, nltk, tokenization]
+    description: Building models and pipelines that process and understand human-language text.
+
+  - id: computer-vision
+    name: Computer vision
+    category: ML foundations
+    aliases: [computer vision, image classification, object detection, opencv, yolo, image segmentation]
+    description: Building models that classify, detect or segment objects in images and video.
+    examples:
+      - Trained a model to recognise objects or defects in photos.
+      - Built an image recognition model using convolutional networks.
+
+  # ---------- LLMs & generative AI ----------
+  - id: llms
+    name: Large language models
+    category: Generative AI
+    aliases: [llm, llms, large language model, large language models, generative ai, genai, gpt-4, gpt-4o, chatgpt]
+    description: Building products and features on top of large language models that generate text.
+
+  - id: llm-apis
+    name: LLM provider APIs
+    category: Generative AI
+    aliases: [openai api, openai, anthropic api, claude api, gemini api, mistral api, cohere api, azure openai, chat completions]
+    description: Calling hosted language model APIs from code and handling tokens, streaming and rate limits.
+    examples:
+      - Integrated GPT or Claude models into the product by calling the provider's API.
+      - Sent requests to a hosted language model and handled rate limits, retries and streaming responses.
+
+  - id: prompt-engineering
+    name: Prompt engineering
+    category: Generative AI
+    aliases: [prompt engineering, prompt design, few-shot prompting, chain-of-thought, system prompts, prompting]
+    description: Designing and iterating on instructions and examples given to a language model to get reliable output.
+
+  - id: embeddings
+    name: Embeddings & semantic search
+    category: Generative AI
+    aliases: [embeddings, text embeddings, sentence embeddings, semantic search, sentence-transformers, sentence transformers, vector search, similarity search]
+    description: Turning text into numeric vectors to search and compare documents by meaning.
+
+  - id: vector-databases
+    name: Vector databases
+    category: Generative AI
+    aliases: [vector database, vector databases, vector db, vector store, pinecone, chroma, chromadb, weaviate, qdrant, milvus, faiss, pgvector]
+    description: Storing and querying embedding vectors at scale for nearest-neighbour retrieval.
+    implies: [embeddings]
+
+  - id: rag
+    name: Retrieval-augmented generation (RAG)
+    category: Generative AI
+    aliases: [rag, retrieval-augmented generation, retrieval augmented generation, retrieval pipeline, chunking strategy]
+    description: Retrieving relevant documents and passing them to a language model so its answers are grounded in that content.
+    implies: [llms]
+    examples:
+      - Looked up the most relevant documents for a question and had the model answer using only those documents.
+      - Grounded chatbot answers in our own knowledge base with citations.
+
+  - id: fine-tuning
+    name: Fine-tuning LLMs
+    category: Generative AI
+    aliases: [fine-tuning, fine tuning, finetuning, fine-tuned, lora, qlora, peft, instruction tuning, rlhf]
+    description: Adapting a pretrained model to a task or domain by training it further on custom data.
+
+  - id: ai-agents
+    name: AI agents & tool use
+    category: Generative AI
+    aliases: [ai agents, ai agent, llm agents, agentic, tool use, tool calling, function calling, multi-agent, react agent, mcp, model context protocol]
+    description: Building systems where a language model plans steps and calls tools or APIs to complete tasks.
+
+  - id: llm-frameworks
+    name: LLM frameworks
+    category: Generative AI
+    aliases: [langchain, llamaindex, llama index, langgraph, haystack, dspy, semantic kernel, crewai, autogen]
+    description: Composing LLM applications with orchestration libraries such as LangChain or LlamaIndex.
+    semantic: false
+
+  - id: open-source-llms
+    name: Open-source / local LLMs
+    category: Generative AI
+    aliases: [ollama, llama 2, llama 3, llama.cpp, vllm, mistral 7b, mixtral, open-source llm, open-source llms, local llm, self-hosted llm]
+    description: Running and serving open-weight language models on your own hardware.
+
+  - id: multimodal
+    name: Multimodal AI
+    category: Generative AI
+    aliases: [multimodal, vision-language, image generation, stable diffusion, dall-e, whisper, speech-to-text, text-to-speech]
+    cs_aliases: [CLIP]
+    description: Working with models that handle images, audio or speech together with text.
+
+  # ---------- Quality, safety & operations ----------
+  - id: llm-evaluation
+    name: LLM evaluation
+    category: AI quality & safety
+    aliases: [llm evaluation, evals, eval harness, ragas, llm-as-a-judge, llm as a judge, hallucination rate, benchmarking llms]
+    description: Measuring the quality of language model output with test sets, metrics and automated graders.
+
+  - id: ai-safety
+    name: AI safety & guardrails
+    category: AI quality & safety
+    aliases: [ai safety, guardrails, prompt injection, content moderation, responsible ai, red teaming, jailbreak, pii redaction, bias and fairness]
+    description: Protecting AI systems against misuse, prompt injection, harmful output and leaking private data.
+
+  - id: mlops
+    name: MLOps & model deployment
+    category: Deployment
+    aliases: [mlops, llmops, model deployment, model serving, mlflow, weights & biases, wandb, model monitoring, model registry, bentoml, triton]
+    description: Deploying, versioning and monitoring machine learning models in production.
+
+  - id: cost-optimization
+    name: Latency & cost optimisation
+    category: AI quality & safety
+    aliases: [token costs, token usage, cost optimization, prompt caching, response caching, quantization, latency optimization]
+    description: Reducing the running cost and response time of AI model inference, for example by caching LLM responses, quantizing models or routing requests to smaller models.
