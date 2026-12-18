@@ -71,3 +71,18 @@ def test_docx_tables_are_read():
 def test_roles_reference_known_skills():
     for role_id in list_roles():
         load_role(role_id)   # raises on unknown skill ids or levels
+
+
+def test_visual_studio_is_not_rstudio():
+    assert "r-lang" not in AliasMatcher().match("Tools: Netbeans, Vim, Visual Studio, Git")
+
+
+def test_german_names():
+    found = AliasMatcher().match("Statistik, maschinelles Lernen, Sentiment-Analyse")
+    assert {"statistics", "machine-learning", "nlp"} <= found.keys()
+
+
+def test_semicolon_ligature_repaired():
+    from skillgap.extract import fix_broken_ligatures
+    assert fix_broken_ligatures("Prak;kant, Analy;cs") == "Praktikant, Analytics"
+    assert fix_broken_ligatures("Python;SQL") == "Python;SQL"

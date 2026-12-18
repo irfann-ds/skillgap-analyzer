@@ -54,14 +54,16 @@ def _docx_text(data: bytes) -> str:
 
 
 def fix_broken_ligatures(text: str) -> str:
-    """Repair PDFs whose font maps the 'ti' ligature to a capital 'I'.
+    """Repair PDFs whose font maps the 'ti' ligature to a capital 'I' (or 'J', ';').
 
     Word exports with Calibri often do this ("senIment", "ContribuIon").
     A capital I between two lowercase letters is almost never real text, but
     camelCase names exist, so only repair when the pattern is frequent.
     """
     if len(re.findall(r"[a-z]I[a-z]", text)) >= 3:
-        text = re.sub(r"(?<=[a-z])I(?=[a-z])", "ti", text)
+        text = re.sub(r"(?<=[a-z])[IJ](?=[a-z])", "ti", text)
+    if len(re.findall(r"[a-z];[a-z]", text)) >= 2:   # 'Prak;kant', 'Analy;cs'
+        text = re.sub(r"(?<=[a-z]);(?=[a-z])", "ti", text)
     return text
 
 

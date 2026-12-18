@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 import ipaddress
 import json
+import re
 import socket
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -76,7 +77,10 @@ def fetch_job(url: str) -> JobPosting:
         raise JobFetchError(f"Could not open the link ({e.__class__.__name__}).{hint}") from None
     if len(raw) > MAX_BYTES:
         raise JobFetchError("That page is too large to be a job posting.")
-    page = raw.decode(resp.encoding or "utf-8", errors="replace")
+    try:   # requests assumes Latin-1 when the server names no charset, which garbles UTF-8 pages
+        page = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        page = raw.decode(resp.encoding or "utf-8", errors="replace")
 
     posting = parse_job_page(page, url)
     if len(posting.text) < 300:
@@ -151,7 +155,8 @@ def html_to_text(fragment: str) -> str:
         if el.tag in ("strong", "b") and el.getparent() is not None and el.getparent().tag != "p":
             continue
         el.tail = "\n" + (el.tail or "")
-    text = tree.text_content()
+    text = tree.text_content().replace("\\n", "\n")      # some ads contain a literal \n
+    text = re.sub(r"•\s*\n\s*", "• ", text)             # <li><p>: keep the bullet with its text
     lines = [ln.strip() for ln in text.splitlines()]
     out, blank = [], False
     for ln in lines:

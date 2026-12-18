@@ -19,7 +19,7 @@ from .extract import chunk
 from .taxonomy import Skill, load_skills
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-DEFAULT_THRESHOLD = 0.425  # best F1 on the eval dev split, see eval/README.md
+DEFAULT_THRESHOLD = 0.5    # best F1 on real + synthetic dev resumes, see eval/README.md
 FUZZY_MIN_LEN = 7         # shorter aliases are too easy to confuse ("rag" vs "rat")
 FUZZY_CUTOFF = 90
 
@@ -54,7 +54,7 @@ class AliasMatcher:
         for s in self.skills.values():
             for a in s.aliases:
                 self._patterns.append((s.id, a, _alias_pattern(a, False)))
-                if len(a) >= FUZZY_MIN_LEN:
+                if len(a) >= FUZZY_MIN_LEN and len(a.split()[0]) > 1:   # 'r programming' is too close to 'programming'
                     self._fuzzy.append((s.id, a.lower(), len(a.split())))
             for a in s.cs_aliases:
                 self._patterns.append((s.id, a, _alias_pattern(a, True)))
@@ -86,8 +86,8 @@ class AliasMatcher:
                         gram = " ".join(words[i:i + n])
                         if gram in self._known:   # a real term for another skill, not a typo
                             continue
-                        if alias.startswith(gram) or gram.startswith(alias):
-                            continue   # 'prompt' vs 'prompting': another word form, not a typo
+                        if alias.startswith(gram) or gram.startswith(alias) or alias.endswith(gram):
+                            continue   # 'prompt' vs 'prompting', 'studio' vs 'rstudio': another word, not a typo
                         score = fuzz.ratio(alias, gram)
                         if score >= FUZZY_CUTOFF:
                             found[skill_id] = Match(skill_id, "fuzzy", score / 100, alias, line)

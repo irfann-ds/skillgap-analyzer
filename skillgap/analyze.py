@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from .jobparse import JobRequirements
 from .matcher import AliasMatcher, HybridMatcher, Match
 from .taxonomy import WEIGHTS, Role, load_role, load_skills
+from .tools import tool_skill
 
 EXTRA_CATEGORY = "Other tools named in the job"
 
@@ -36,13 +37,7 @@ def find_terms(text: str, terms: list[str]) -> dict[str, Match]:
     with the same alias + typo rules as layer 1."""
     if not terms:
         return {}
-    from .taxonomy import Skill
-
-    adhoc = {
-        t: Skill(id=t, name=t, category=EXTRA_CATEGORY, description=t, aliases=(t,), semantic=False)
-        for t in terms
-    }
-    return AliasMatcher(adhoc).match(text)
+    return AliasMatcher({t: tool_skill(t, EXTRA_CATEGORY) for t in terms}).match(text)
 
 
 def analyze(text: str, target: Role | str | JobRequirements,

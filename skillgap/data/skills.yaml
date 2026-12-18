@@ -57,7 +57,7 @@ skills:
   - id: git
     name: Git & version control
     category: Engineering practices
-    aliases: [git, github, gitlab, bitbucket, version control]
+    aliases: [versionskontrolle, versionsverwaltung, git, github, gitlab, bitbucket, version control]
     description: Version control with branches, pull requests and code review.
 
   - id: linux
@@ -69,14 +69,14 @@ skills:
   - id: testing
     name: Software testing
     category: Engineering practices
-    aliases: [pytest, unittest, unit testing, unit tests, integration tests, test-driven development, tdd]
+    aliases: [softwaretests, testautomatisierung, test coverage, test design, automated testing, automated tests, pytest, unittest, unit testing, unit tests, integration tests, test-driven development, tdd]
     description: Writing automated unit and integration tests for code.
 
   # ---------- Backend & deployment ----------
   - id: rest-apis
     name: REST APIs
     category: Backend
-    aliases: [rest api, rest apis, restful, api development, openapi, swagger]
+    aliases: [api design, api integrations, rest services, rest api, rest apis, restful, api development, openapi, swagger]
     description: Designing and building HTTP endpoints that other services or front ends call.
     examples:
       - Exposed the service through HTTP endpoints used by web and mobile clients.
@@ -101,7 +101,7 @@ skills:
   - id: docker
     name: Docker
     category: Deployment
-    aliases: [docker, dockerfile, docker compose, docker-compose, containerization, containerized, containerised]
+    aliases: [container images, containerisation, docker, dockerfile, docker compose, docker-compose, containerization, containerized, containerised]
     description: Packaging applications into containers so they run the same everywhere.
     semantic: false
 
@@ -115,7 +115,7 @@ skills:
   - id: cloud
     name: Cloud platforms
     category: Deployment
-    aliases: [aws, amazon web services, azure, gcp, google cloud, ec2, s3, lambda functions, cloud run, sagemaker, vertex ai, bedrock]
+    aliases: [cloud infrastructure, cloud-native, aws, amazon web services, azure, gcp, google cloud, ec2, s3, lambda functions, cloud run, sagemaker, vertex ai, bedrock]
     description: Deploying and running services on cloud infrastructure from AWS, Azure or Google Cloud.
 
   - id: ci-cd
@@ -135,7 +135,7 @@ skills:
   - id: statistics
     name: Statistics & probability
     category: ML foundations
-    aliases: [statistics, statistical analysis, probability, hypothesis testing, a/b testing, regression analysis, bayesian]
+    aliases: [statistik, statistische modelle, wahrscheinlichkeitsrechnung, a/b experiments, statistics, statistical analysis, probability, hypothesis testing, a/b testing, a/b tests, a/b test, causal inference, statistical methods, statistical modeling, statistical modelling, statistical rigour, regression analysis, bayesian]
     description: Applying statistical methods such as hypothesis tests, confidence intervals and regression.
     examples:
       - Ran experiments and checked whether differences were statistically significant.
@@ -144,7 +144,7 @@ skills:
   - id: machine-learning
     name: Machine learning
     category: ML foundations
-    aliases: [machine learning, ml models, supervised learning, unsupervised learning, classification models, xgboost, lightgbm, random forest, gradient boosting]
+    aliases: [maschinelles lernen, machine learning, ml models, ml systems, ml engineering, supervised learning, unsupervised learning, classification models, xgboost, lightgbm, random forest, gradient boosting]
     description: Training and evaluating predictive models such as classifiers and regressors on data.
 
   - id: scikit-learn
@@ -158,7 +158,7 @@ skills:
   - id: deep-learning
     name: Deep learning
     category: ML foundations
-    aliases: [deep learning, neural networks, neural network, cnn, cnns, rnn, lstm, transformers architecture, backpropagation]
+    aliases: [neuronale netze, deep learning, neural networks, neural network, cnn, cnns, rnn, lstm, transformers architecture, backpropagation]
     description: Designing and training neural networks with many layers.
 
   - id: pytorch
@@ -188,7 +188,7 @@ skills:
   - id: nlp
     name: Natural language processing
     category: ML foundations
-    aliases: [nlp, natural language processing, text classification, named entity recognition, ner, sentiment analysis, spacy, nltk, tokenization]
+    aliases: [sentiment-analyse, stimmungsanalyse, sprachverarbeitung, nlp, natural language processing, text classification, named entity recognition, ner, sentiment analysis, spacy, nltk, tokenization]
     description: Building models and pipelines that process and understand human-language text.
 
   - id: computer-vision
@@ -299,7 +299,7 @@ skills:
   - id: mlops
     name: MLOps & model deployment
     category: Deployment
-    aliases: [mlops, llmops, model deployment, model serving, mlflow, weights & biases, wandb, model monitoring, model registry, bentoml, triton]
+    aliases: [mlops, llmops, model deployment, model serving, mlflow, weights & biases, wandb, ml ops, model monitoring, model registry, bentoml, triton]
     description: Deploying, versioning and monitoring machine learning models in production.
 
   - id: cost-optimization

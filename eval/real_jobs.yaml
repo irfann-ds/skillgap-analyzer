@@ -1,0 +1,229 @@
+# Real job ads found on public job boards on 2026-12-19, labelled by hand from the
+# ad text before the parser was run on them.
+#   must / nice / extra : as in jobs.yaml
+#   maybe               : debatable (skill ids or tool names); never counted as right or wrong
+# The ad text belongs to the companies, so only links and labels are kept here. The
+# text is cached in eval/real_jobs_text/ (git-ignored); ads go offline over time.
+
+jobs:
+  - id: palantir-ai
+    title: Forward Deployed AI Engineer
+    split: dev
+    url: https://jobs.lever.co/palantir/ff1029bd-bb6d-4d78-a03e-5f9744d0b798
+    must: [python, java, javascript, llms, machine-learning]
+    nice: []
+    extra: [C++]
+    maybe: [llm-evaluation, ai-agents]
+
+  - id: sumup-ml
+    title: Senior Machine Learning Engineer - Platform Team
+    split: dev
+    url: https://sumup.com/careers/positions/8712443002?gh_jid=8712443002
+    must: [machine-learning, python, mlops, cloud, docker, kubernetes]
+    nice: []
+    extra: [Spark, Metaflow, Kubeflow, Tecton, Chronon, Airflow, Flink, Kafka, Terraform]
+    maybe: [MLflow]
+
+  - id: gitlab-ds
+    title: Data Scientist, Enterprise Analytics
+    split: dev
+    url: https://job-boards.greenhouse.io/gitlab/jobs/8963786002
+    must: [python, sql, statistics, machine-learning, mlops, ci-cd, numpy-pandas, scikit-learn, ai-agents]
+    nice: []
+    extra: [Snowflake, Looker, Tableau, Hex, Jupyter, Claude Code, OpenCode]
+    maybe: [llm-evaluation, git, LightGBM, XGBoost]
+
+  - id: wolt-go
+    title: Senior Backend Engineer(Go), Storage Platform
+    split: dev
+    url: https://job-boards.greenhouse.io/wolt/jobs/8037849
+    must: [kubernetes]
+    nice: []
+    extra: [Go, Cassandra, DynamoDB]
+    maybe: [cloud, linux, EKS]
+
+  - id: pleo-analyst
+    title: Senior Fullstack Data Analyst (Commercial Analytics)
+    split: dev
+    url: https://jobs.ashbyhq.com/pleo/721a8d09-088b-4db7-b0eb-f8352ec70d58
+    must: [python, sql, git, ci-cd, statistics]
+    nice: []
+    extra: [dbt, BigQuery, Looker, LookML, Amplitude, HubSpot, Zuora, Vitally]
+    maybe: [machine-learning]
+
+  - id: datadog-research
+    title: AI Research Engineer - Datadog AI Research
+    split: dev
+    url: https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969
+    must: [python, pytorch, machine-learning, deep-learning, fine-tuning, docker, cloud, multimodal]
+    nice: []
+    extra: [Ray, Slurm, Rust, C++, Go, JAX, Megatron-LM, DeepSpeed, SkyRL, VeRL, TorchTitan, CUDA]
+    maybe: [kubernetes, mlops, ai-agents, cost-optimization, testing, llms, llm-evaluation, SFT, RLVR, RLHF]
+
+  - id: cohere-mlops
+    title: Software Engineer, ML Ops
+    split: test
+    url: https://jobs.ashbyhq.com/cohere/2a9a9b65-4f1b-4387-aa7f-d58c78e738c4
+    must: [docker, ci-cd, linux, kubernetes, python]
+    nice: []
+    extra: [Go]
+    maybe: [mlops, machine-learning, git, cloud]
+
+  - id: almedia-ds
+    title: Data Scientist
+    split: test
+    url: https://jobs.ashbyhq.com/almedia/927ae9e7-1bf8-41d3-8f56-8d5fc4dbfd8c
+    must: [python, sql, statistics, machine-learning]
+    nice: []
+    extra: []
+    maybe: [mlops, Kaggle]
+
+  - id: almedia-backend
+    title: Senior Backend Engineer
+    split: test
+    url: https://jobs.ashbyhq.com/almedia/d01f25b1-5e12-4f0d-9356-e60b33187ce7
+    must: [javascript, rest-apis, sql, docker, kubernetes, ci-cd]
+    nice: []
+    extra: [NestJS, Jest, GraphQL, gRPC, WebSockets, MongoDB, Redis, BigQuery, RabbitMQ, Google Pub/Sub, Datadog]
+    maybe: [testing, statistics, git, cloud, Claude, Cursor, Copilot]
+
+  - id: pigment-ds
+    title: Data Scientist Internship
+    split: test
+    url: https://jobs.lever.co/pigment/3401c965-2e1a-426d-8d58-9ca56c5054bf
+    must: [python, machine-learning, llms, ai-agents, prompt-engineering, llm-evaluation, llm-frameworks,
+           cloud, docker, kubernetes, sql, ci-cd]
+    nice: []
+    extra: [LangSmith]
+    maybe: [statistics, testing]
+
+  - id: intercom-ai
+    title: Principal Product Engineer, AI
+    split: test
+    url: https://job-boards.greenhouse.io/intercom/jobs/7393922
+    must: [python, javascript]
+    nice: [statistics]
+    extra: [Ruby, Rails]
+    maybe: [machine-learning, deep-learning, testing, ai-agents]
+
+  - id: zopa-analyst
+    title: Senior Data Analyst (Fraud & Financial Crime)
+    split: test
+    url: https://jobs.lever.co/zopa/b8ba48cd-1cd7-4d77-8581-04d4b3c35fd0
+    must: [sql, python, machine-learning]
+    nice: []
+    extra: [Tableau]
+    maybe: [statistics, Claude]
+
+  # fresh1: new ads, labelled after the parser was improved on the dev ads. Scored 74.4% F1
+  # on skills; the bugs it exposed were then fixed, so it is no longer unseen.
+  - id: hellofresh-backend
+    title: Senior Backend Engineer - Marketing Automation
+    split: fresh1
+    url: https://careers.hellofresh.com/global/en/job/8280899?gh_jid=8280899
+    must: [python, rest-apis, sql, docker, cloud, ci-cd]
+    nice: []
+    extra: []
+    maybe: [testing, OAuth2, Google Ads, Meta]
+
+  - id: blablacar-backend
+    title: Confirmed Backend Engineer - Care
+    split: fresh1
+    url: https://jobs.lever.co/blablacar/79578084-f3bc-4aa2-98a5-bc0885bfb8dd
+    must: [java, git, docker, kubernetes]
+    nice: []
+    extra: [Datadog]
+    maybe: [rest-apis, testing, ci-cd]
+
+  - id: monzo-ds
+    title: Senior Data Scientist
+    split: fresh1
+    url: https://job-boards.greenhouse.io/monzo/jobs/6180814
+    must: [sql, statistics]
+    nice: [python]
+    extra: []
+    maybe: [Looker]
+
+  - id: sumup-backend
+    title: Backend Engineer - Cards
+    split: fresh1
+    url: https://sumup.com/careers/positions/8583444002?gh_jid=8583444002
+    must: [java, docker, ci-cd, testing, sql, rest-apis]
+    nice: []
+    extra: [Kotlin, Go, Elixir]
+    maybe: [kubernetes, cloud, git]
+
+  - id: helsing-ml
+    title: AI Research Engineer - ML & Signal Processing
+    split: fresh1
+    url: https://helsing.ai/jobs/5028719101?gh_jid=5028719101
+    must: [python, machine-learning]
+    nice: []
+    extra: [Rust, ONNX, TensorRT]
+    maybe: [deep-learning, mlops, cost-optimization, EW, SIGINT, ESM, ELINT, RWR]
+
+  - id: elevenlabs-fullstack
+    title: Full-Stack Engineer (Backend Leaning) - Platform Engineering
+    split: fresh1
+    url: https://jobs.ashbyhq.com/ElevenLabs/ce3d5a59-fb8c-482b-bc3f-60e44576c5e0
+    must: [python, testing, cloud]
+    nice: [kubernetes]
+    extra: []
+    maybe: [rest-apis, git, OAuth, SSO, SCIM, RBAC]
+
+  # fresh2: six more companies, labelled after those fixes and scored once. Nothing has been
+  # changed because of these, so this is the honest estimate. Do not tune on them.
+  - id: adyen-fde
+    title: Senior AI Engineer (Forward Deployed Engineering)
+    split: fresh2
+    url: https://job-boards.greenhouse.io/adyen/jobs/8414492
+    must: [llms, prompt-engineering, machine-learning, llm-frameworks, ai-agents, cloud, kubernetes, sql]
+    nice: []
+    extra: [Redis, Google ADK]
+    maybe: [llm-apis, rag, Slack Enterprise Grid, Slack, Zoom, Atlassian, Atlassian suite, Solutions Architect]
+
+  - id: solaris-ai
+    title: Senior AI Engineer (f/m/d)
+    split: fresh2
+    url: https://job-boards.greenhouse.io/solarisbank/jobs/8419465002
+    must: [javascript, llms, cloud]
+    nice: []
+    extra: [Terraform]
+    maybe: [ci-cd, ai-agents]
+
+  - id: solaris-backend
+    title: Senior Backend Engineer - Java/Go
+    split: fresh2
+    url: https://job-boards.greenhouse.io/solarisbank/jobs/8421770002
+    must: [java, cloud]
+    nice: []
+    extra: [Go]
+    maybe: [ai-safety]
+
+  - id: perplexity-inference
+    title: Member of Technical Staff (AI Inference Engineer)
+    split: fresh2
+    url: https://jobs.ashbyhq.com/Perplexity/e4777627-ff8f-4257-8612-3a016bb58592
+    must: [python, llms, deep-learning, multimodal, cost-optimization, pytorch, tensorflow]
+    nice: [kubernetes]
+    extra: [Rust, CUDA, JAX, CUTLASS]
+    maybe: [machine-learning, docker, rag, CuTe DSL, CuteDSL, NCCL, NVLink, InfiniBand, RDMA, RDMA libraries,
+            CUDA-GDB, PTX, SASS, SASS analysis, Nsight Compute, INT8, FP8, FP4]
+
+  - id: photoroom-backend
+    title: Senior Backend Engineer - (Django)
+    split: fresh2
+    url: https://jobs.ashbyhq.com/photoroom/5dc9a4e6-f56d-40f7-a659-b57e1ea5d97d
+    must: [flask-django, sql, rest-apis]
+    nice: []
+    extra: [Datadog, Stripe, RevenueCat]
+    maybe: [python, iOS, Android]
+
+  - id: legora-ds
+    title: Senior Data Scientist - Product
+    split: fresh2
+    url: https://jobs.ashbyhq.com/legora/3f351429-5b70-467c-99bc-b47b4e23c554
+    must: [python, sql, statistics, machine-learning]
+    nice: []
+    extra: [dbt, Snowflake, Hex, Dagster]
+    maybe: []

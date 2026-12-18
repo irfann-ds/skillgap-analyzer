@@ -48,7 +48,7 @@ def test_sections_ignore_company_and_benefits(parser):
     assert "kubernetes" not in req.skills and "cloud" not in req.skills      # only in "About us"
     assert "machine-learning" not in req.skills                              # only in benefits
     assert "git" not in req.skills                                           # 'GitHub Actions' is CI/CD
-    assert req.extra_terms == {"Airflow": "must", "Dagster": "must"}
+    assert req.extra_terms == {"Airflow": "must", "Dagster": "must", "Terraform": "nice"}
     assert req.sections == [("About us", "skip"), ("Requirements", "must"), ("Nice to have", "nice"), ("Benefits", "skip")]
 
 
@@ -94,3 +94,63 @@ def test_html_to_text_keeps_structure():
 def test_blocks_private_and_odd_urls(url):
     with pytest.raises(JobFetchError):
         _check_url(url)
+
+
+def test_tools_named_alone_or_ambiguous(parser):
+    def terms(line, title=""):
+        return parser.parse(f"Requirements\n- {line}", title).extra_terms
+    assert terms("Experience with Kafka") == {"Kafka": "must"}
+    assert terms("Written software in Python or Go") == {"Go": "must"}
+    assert terms("Own our Go-to-market plan and spark new ideas") == {}
+    assert terms("Go the extra mile and Excel at teamwork") == {}
+    assert terms("Distributed systems", "Senior Backend Engineer (Go)") == {"Go": "must"}
+
+
+def test_topics_are_not_tools(parser):
+    def terms(line):
+        return parser.parse(f"Requirements\n- {line}").extra_terms
+    assert terms("Strong foundation in ML basics (Evaluation, Training, Problem Decomposition)") == {}
+    assert terms("Experimentation (A/B testing, power analysis) and metrics, including Consumption, ARR, and Churn") == {}
+    assert terms("Training systems (e.g., PyTorch or JAX), including containerization, orchestration, and GPU acceleration") == {"JAX": "must"}
+
+
+def test_employer_name_is_not_a_tool(parser):
+    req = parser.parse("Requirements\n- Integrate models into Datadog's products\n- Share work on Datadog\nAbout Datadog\nWe monitor.")
+    assert "Datadog" not in req.extra_terms
+
+
+def test_plus_applies_to_its_own_clause(parser):
+    req = parser.parse("Requirements\n- Deep Python knowledge; experience with Docker is a plus\n- You know SQL. Kubernetes is a plus.")
+    assert req.skills == {"python": "must", "docker": "nice", "sql": "must", "kubernetes": "nice"}
+
+
+def test_ambiguous_tool_in_resume_needs_capitals(parser):
+    job = parser.parse("Requirements\n- Python or Go")
+    m = HybridMatcher(use_semantic=False)
+    assert "Go" in {r.name for r in analyze("I go to work and use Python", job, m).missing}
+    assert "Go" in {r.name for r in analyze("Services written in Golang", job, m).matched}
+
+
+def test_headings_found_in_real_ads():
+    assert classify_heading("Your responsibilities") == "must"
+    assert classify_heading("Equal Opportunity at Acme:") == "skip"
+    assert classify_heading("The interview process") == "skip"
+
+
+def test_html_list_items_with_paragraphs():
+    assert html_to_text("<ul><li><p>One</p></li><li><p>Two</p></li></ul>").split("\n")[0] == "• One"
+
+
+@pytest.mark.parametrize("heading", ["You should apply if:", "You should apply if you", "Apply if you have"])
+def test_apply_if_opens_the_requirements(heading):
+    assert classify_heading(heading) == "must"
+    assert classify_heading("How to apply") == classify_heading("Apply for this job") == "skip"
+
+
+def test_ideally_in_brackets_is_about_the_example(parser):
+    req = parser.parse("Requirements\n- Docker, cloud infrastructure (ideally AWS) and CI/CD")
+    assert set(req.skills.values()) == {"must"}
+
+
+def test_programming_language_is_not_r(parser):
+    assert "r-lang" not in parser.parse("Requirements\n- Deep knowledge of a programming language").skills

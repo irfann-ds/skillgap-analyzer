@@ -5,3 +5,10 @@ __pycache__/
 .pytest_cache/
 temp_uploads/
 .DS_Store
+
+# Real job ads used by eval/real_jobs.yaml (company copyright)
+eval/real_jobs_text/
+
+# Real resumes used by eval/real_resumes.yaml, and private ones: never commit
+eval/real_resumes_text/
+eval/private_resumes.yaml

@@ -18,15 +18,16 @@ from dataclasses import dataclass, field
 
 from .matcher import AliasMatcher, Match, SemanticMatcher, _is_keyword_list
 from .taxonomy import Role, load_skills
+from .tools import find_tools
 
-JD_SEMANTIC_THRESHOLD = 0.55  # stricter than resumes (0.425); best F1 on eval/jobs.yaml dev split
+JD_SEMANTIC_THRESHOLD = 0.55  # stricter than resumes (0.5); best F1 on eval/jobs.yaml dev split
 
 _SKIP = re.compile(
     r"\b(benefits?|perks|what we offer|we offer|our offer|compensation|salary|pay range|logistics|"
-    r"equal (employment )?opportunit|eeo|diversity|accommodation|how to apply|application process|"
-    r"why (join|us|work)|how we'?re different|our (values|culture|mission|story)|life at|"
+    r"equal (employment )?opportunity|equal (employment )?opportunities|eeo|diversity|accommodation|how to apply|application process|"
+    r"why (join|us|work)|why (you|you.ll|you should)\b.*\b(join|love|work)|interview|hiring process|salary ranges?|how we'?re different|our (values|culture|mission|story)|life at|"
     r"privacy|visa|location|working hours|wir bieten|deine vorteile|über uns|apply|job alert|"
-    r"come work with us|join us|share this job)\b", re.I)
+    r"come work with us|join us|^join|share this job)\b", re.I)
 _LINE_SKIP = re.compile(
     r"\b(salary|compensation|on target earnings|equity|401\(?k\)?|paid time off|parental leave|"
     r"equal opportunity|regardless of|background check|visa sponsorship|recruiters? (will )?only|"
@@ -36,9 +37,11 @@ _NICE = re.compile(
     r"\b(nice[- ]to[- ]haves?|preferred|bonus|bonus points|plus|desirable|ideally|extra credit|"
     r"would be great|good to have|not required|optional|strong candidates may also|"
     r"wünschenswert|von vorteil|pluspunkt)\b", re.I)
+# Checked before _SKIP: 'You should apply if' opens the requirements, 'How to apply' does not.
+_MUST_FIRST = re.compile(r"\b(you should apply|apply if|(great|good|right) (fit|match)|you.ll be great)\b", re.I)
 _MUST = re.compile(
     r"\b(requirements?|required|qualifications?|must[- ]haves?|you have|you bring|what you bring|"
-    r"who you are|about you|your profile|skills|experience|good fit|responsibilit|what you('| wi)ll do|"
+    r"who you are|about you|your profile|skills|experience|good fit|responsibilit(y|ies)|what you('| wi)ll do|"
     r"the role|your role|tasks|you will|key duties|anforderungen|dein profil|ihr profil|aufgaben)\b", re.I)
 _LINE_NICE = re.compile(
     r"\b(nice[- ]to[- ]have|is a (big )?plus|are a (big )?plus|a plus\b|bonus|preferred|ideally|"
@@ -46,7 +49,10 @@ _LINE_NICE = re.compile(
     r"von vorteil|wünschenswert)", re.I)
 _LINE_MUST = re.compile(r"\b(required|must have|must be|essential|mandatory|proven|strong (experience|knowledge|proficiency))\b", re.I)
 
+_CLAUSE = re.compile(r";\s+|(?<=[\w)+#]\.)(?<!e\.g\.)(?<!i\.e\.)(?<!incl\.)\s+(?=[A-Z])")
+
 _GENERIC = {
+    "rest", "devops", "sre", "ai", "ml", "ui", "ux", "api", "apis", "saas",
     "experience", "knowledge", "skills", "ability", "understanding", "communication", "english",
     "german", "teamwork", "problem solving", "degree", "bachelor", "master", "phd", "years",
     "etc", "others", "similar", "equivalent", "and more", "the like", "frameworks", "tools",
@@ -83,6 +89,8 @@ def classify_heading(heading: str) -> str:
     h = heading.strip().rstrip(":")
     if _NICE.search(h):
         return "nice"
+    if _MUST_FIRST.search(h):
+        return "must"
     if _SKIP.search(h) or _ABOUT_COMPANY.search(h):
         return "skip"
     if _MUST.search(h):
@@ -117,7 +125,8 @@ def _looks_like_company_blurb(heading: str) -> bool:
 def line_level(line: str, section_level: str) -> str:
     if _LINE_SKIP.search(line):
         return "skip"
-    if _LINE_NICE.search(line):
+    # 'cloud infrastructure (ideally AWS)': only the example is optional
+    if _LINE_NICE.search(re.sub(r"\((ideally|preferably)\b[^)]*\)", "", line, flags=re.I)):
         return "nice"
     if _LINE_MUST.search(line):
         return "must"
@@ -128,6 +137,15 @@ def line_level(line: str, section_level: str) -> str:
 _LIST = re.compile(r"\(([^()]{3,200})\)|\b(?:e\.g\.?|eg\.|such as|like|including|incl\.?)\s*:?\s*([^.;()]{3,200})", re.I)
 # "dashboards in Looker or Tableau", "built with React and Next.js"
 _NAMED_SEQ = re.compile(r"\b(?:in|with|using|via|on)\s+([A-Z][\w.+#-]*(?:\s*(?:,|/|\bor\b|\band\b)\s*[A-Z][\w.+#-]*)+)")
+
+
+def _distinctive(term: str, named_tech: set[str]) -> bool:
+    """Clearly a product name: a known technology, or capitals/symbols inside the
+    word (AlphaFold, RFdiffusion, C++). Plain acronyms (ARR, CRR) do not count."""
+    if re.fullmatch(r"[A-Z]{2,}s", term):   # plural acronym: PDFs, KPIs
+        return False
+    return term.lower() in named_tech or bool(find_tools(term, other_tech=True)) \
+        or bool(re.search(r"[a-z][A-Z]|[A-Z]{2,}[a-z]|[+#]", term))
 
 
 def _tool_like(term: str, known: set[str]) -> bool:
@@ -142,20 +160,22 @@ def _proper(term: str, known: set[str]) -> bool:
 
 def _split_items(fragment: str) -> list[str]:
     fragment = re.sub(r"^\s*(e\.g\.?|eg\.|i\.e\.?|such as|like|including)\s*,?\s*", "", fragment, flags=re.I)
+    fragment = re.sub(r"\bA/B[- ](tests?|testing)\b", "", fragment, flags=re.I)
     items = []
     for c in re.split(r",|/|;|\||\bor\b|\band\b|\betc\b", fragment):
-        term = c.strip(" .:()-•*\"'")
+        term = re.sub(r"^.*\b(?:like|such as)\s+", "", c).strip(" .:()-•*\"'")   # 'frameworks like X'
         if term:
             items.append(term)
     return items
 
 
-def _extra_terms(line: str, known: set[str]) -> list[str]:
+def _extra_terms(line: str, known: set[str], named_tech: set[str] = frozenset()) -> list[str]:
     """Tool names from explicit lists, e.g. '(AlphaFold, RFdiffusion, Rosetta)'.
 
-    A list only counts when it has 2+ items and at least half of them look like
-    tool names; then all its short items are taken (so 'Rosetta' rides along
-    with 'AlphaFold'). Lists of topics like '(benchmarks, safety)' are ignored.
+    A list only counts when at least half of its items (and 2+) look like names and
+    at least one clearly is a product. Then its other capitalised items are taken too
+    ('Rosetta' rides along with 'AlphaFold'). Lists of topics like '(Training,
+    Evaluation)' have no clear product name and are ignored.
     """
     lists = [m.group(1) or m.group(2) for m in _LIST.finditer(line)]
     lists += [m.group(1) for m in _NAMED_SEQ.finditer(line)]
@@ -167,12 +187,14 @@ def _extra_terms(line: str, known: set[str]) -> list[str]:
         n_proper = sum(_proper(t, known) for t in items)
         if len(items) < 2 or n_proper < 2 or n_proper * 2 < len(items):
             continue
+        if not any(_distinctive(t, named_tech) for t in items):
+            continue
         for t in items:
             low = t.lower()
             if low in known or low in _GENERIC or re.search(r"\b(years?|experience|knowledge|ability|skills?)\b", low):
                 continue
-            if t[0].islower() and not _tool_like(t, known) and len(t.split()) > 1:
-                continue   # lowercase phrases; single lowercase words like 'dbt' may ride along
+            if not all(w[0].isupper() or _tool_like(w, known) for w in t.split()) and not find_tools(t):
+                continue   # 'GPU acceleration', 'orchestration': a topic, not a name
             out.append(t)
     return out
 
@@ -187,15 +209,31 @@ class JobParser:
         self.threshold = threshold
         self._known = {a.lower() for s in self.skills.values() for a in (*s.aliases, *s.cs_aliases)}
         self._known |= {s.name.lower() for s in self.skills.values()}
+        # Named technologies (Python, Docker, ...) as opposed to concepts (RAG, statistics).
+        self._named_tech = {a.lower() for s in self.skills.values() if not s.semantic for a in (*s.aliases, *s.cs_aliases)}
+
+    def _tools_in(self, line: str, employers: str) -> list[str]:
+        """Tool names outside the taxonomy: well-known ones, then unknown ones in lists."""
+        in_taxonomy = self.alias.match(line, fuzzy=False)
+        found = find_tools(line, other_tech=any(not self.skills[s].semantic or s in ("sql", "cloud") for s in in_taxonomy))
+        for term in _extra_terms(line, self._known, self._named_tech):
+            if not find_tools(term, other_tech=True) and not self.alias.match(term, fuzzy=False):
+                found.append(term)
+        return [t for t in dict.fromkeys(found) if not re.search(rf"\b{re.escape(t.lower())}\b", employers)]
 
     def parse(self, text: str, title: str = "") -> JobRequirements:
         req = JobRequirements(title=title)
         sections = split_sections(text)
         req.sections = [(h, lvl) for h, lvl, _ in sections]
+        # Judge each clause by itself: in 'Deep Python; Slurm is a plus' only Slurm is optional.
         lines: list[tuple[str, str]] = [
-            (ln, line_level(ln, lvl)) for _, lvl, lns in sections if lvl != "skip" for ln in lns
+            (part, line_level(part, lvl)) for _, lvl, lns in sections if lvl != "skip"
+            for ln in lns for part in _CLAUSE.split(ln) if part.strip()
         ]
         lines = [(ln, lvl) for ln, lvl in lines if lvl != "skip"]
+
+        # 'About Datadog': the employer's own name is not a tool the candidate must know
+        employers = " | ".join(h for h, lvl, _ in sections if re.match(r"about\b", h, re.I)).lower()
 
         def record(skill_id: str, level: str, m: Match):
             if req.skills.get(skill_id) != "must":     # must wins over nice
@@ -205,11 +243,11 @@ class JobParser:
         for ln, lvl in lines:
             for sid, m in self.alias.match(ln).items():
                 record(sid, lvl, m)
-            for term in _extra_terms(ln, self._known):
-                key = term if term.isupper() or any(ch.isupper() for ch in term[1:]) else term.capitalize()
-                if not self.alias.match(term, fuzzy=False):   # skip terms the taxonomy already covers
-                    if req.extra_terms.get(key) != "must":
-                        req.extra_terms[key] = lvl
+            for term in self._tools_in(ln, employers):
+                if req.extra_terms.get(term) != "must":
+                    req.extra_terms[term] = lvl
+        for term in self._tools_in(title, employers):   # 'Senior Backend Engineer (Go)'
+            req.extra_terms[term] = "must"
 
         if self.semantic is not None and lines:
             level_of = {}

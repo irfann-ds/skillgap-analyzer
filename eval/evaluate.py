@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from skillgap.matcher import AliasMatcher, SemanticMatcher, add_implied
+from skillgap.matcher import DEFAULT_THRESHOLD, AliasMatcher, SemanticMatcher, add_implied
 from skillgap.taxonomy import load_skills
 
 DATASET = Path(__file__).parent / "dataset.yaml"
@@ -97,7 +97,9 @@ def main() -> None:
         print("  " + s.row(f"t={t:.3f}"))
         if s.f1 > best_f1:
             best_t, best_f1 = t, s.f1
-    print(f"\nBest dev threshold: {best_t}\n")
+    print(f"\nBest threshold on this dev set: {best_t}. Reported at the app's {DEFAULT_THRESHOLD},"
+          " which was chosen on real resumes as well.\n")
+    best_t = DEFAULT_THRESHOLD
 
     for name, split in (("DEV", dev), ("TEST (held out)", test)):
         print(f"{name}  [{len(split)} resumes, {sum(len(r['labels']) for r in split)} labelled skills]")

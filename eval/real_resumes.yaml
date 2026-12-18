@@ -1,0 +1,19 @@
+# Real resumes from a public-domain (CC0) collection of anonymised resume examples:
+# https://huggingface.co/datasets/opensporks/resumes (from livecareer.com).
+# Labelled by hand from the text before the matcher was run on them.
+#   row    : row number in the dataset; the text is cached in eval/real_resumes_text/ (git-ignored)
+#   labels : as in dataset.yaml
+#   maybe  : debatable; never counted as right or wrong
+# Some rows still contain names or profile links. Check a row before adding it.
+
+resumes:
+  - {id: "22946204", row: 1348, split: dev, labels: [python, java, r-lang, sql, statistics, computer-vision, machine-learning, deep-learning, testing], maybe: [linux, nlp]}
+  - {id: "20824105", row: 298, split: dev, labels: [cloud, linux, python], maybe: []}
+  - {id: "32985311", row: 1756, split: dev, labels: [sql, python, r-lang, testing], maybe: []}
+  - {id: "62994611", row: 926, split: dev, labels: [python, sql, javascript, rest-apis, tensorflow, scikit-learn, numpy-pandas, nlp, flask-django, deep-learning], maybe: [machine-learning, computer-vision, testing, embeddings]}
+  - {id: "12144825", row: 2395, split: dev, labels: [sql, python, javascript, linux, git, docker, nlp, testing], maybe: [rest-apis]}
+  - {id: "18448085", row: 1339, split: test, labels: [r-lang, python, numpy-pandas, scikit-learn, sql, statistics, machine-learning], maybe: [mlops]}
+  - {id: "23464505", row: 2457, split: test, labels: [java, javascript, sql, rest-apis, linux, git, testing], maybe: []}
+  - {id: "42156237", row: 1303, split: test, labels: [sql, javascript, statistics], maybe: [python, r-lang]}
+  - {id: "22351830", row: 1195, split: test, labels: [java, testing, ci-cd, rest-apis, javascript, sql, git, linux], maybe: []}
+  - {id: "14871762", row: 662, split: test, labels: [python, sql, java, r-lang, statistics], maybe: [machine-learning, testing]}

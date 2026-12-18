@@ -1,0 +1,120 @@
+# Common tools and languages outside the skill taxonomy (skills.yaml). A job ad that
+# names one of these asks for it, even when it stands alone in a sentence.
+#   tools     : the name is distinctive; matched in any case
+#   ambiguous : also an ordinary word or name ("Go", "Spark"); matched with exact
+#               capitals, and only next to another technology or inside brackets
+# Write extra spellings after the name:  Name: [alias, alias]
+
+tools:
+  # languages
+  - C++: [cpp]
+  - "C#": [c sharp]
+  - .NET: [dotnet, asp.net]
+  - Golang
+  - Kotlin
+  - PHP
+  - Haskell
+  - Clojure
+  - Elixir
+  - MATLAB
+  - Objective-C
+  # web
+  - React: [react.js, reactjs]
+  - React Native
+  - Next.js: [nextjs]
+  - Vue: [vue.js, vuejs]
+  - Angular
+  - Svelte
+  - NestJS: [nest.js]
+  - Express.js: [expressjs]
+  - Tailwind: [tailwind css, tailwindcss]
+  - GraphQL
+  - gRPC
+  - WebSockets: [websocket]
+  - Ruby on Rails
+  - Laravel
+  # data stores
+  - MongoDB
+  - Redis
+  - Cassandra
+  - DynamoDB
+  - Elasticsearch: [elastic search]
+  - OpenSearch
+  - Neo4j
+  - CockroachDB
+  - ClickHouse
+  - MariaDB
+  - Snowflake
+  - BigQuery
+  - Redshift
+  - Databricks
+  - DuckDB
+  - Firebase
+  - Supabase
+  # data engineering and messaging
+  - Apache Spark: [pyspark, spark sql, spark streaming]
+  - Kafka: [apache kafka]
+  - RabbitMQ
+  - Google Pub/Sub: [pub/sub]
+  - Airflow: [apache airflow]
+  - Dagster
+  - dbt
+  - Fivetran
+  - Airbyte
+  - Hadoop
+  - Trino
+  - Delta Lake
+  - Great Expectations
+  # analytics
+  - Looker: [looker studio]
+  - LookML
+  - Tableau
+  - Power BI: [powerbi]
+  - Metabase
+  - Superset
+  - Amplitude
+  - Mixpanel
+  - Google Analytics
+  - Jupyter: [jupyter notebooks, jupyterlab]
+  - HubSpot
+  - Salesforce
+  # infrastructure
+  - Terraform
+  - Ansible
+  - Pulumi
+  - ArgoCD: [argo cd]
+  - Prometheus
+  - Grafana
+  - Datadog
+  - OpenTelemetry
+  - Istio
+  - Slurm
+  # ML tooling
+  - Kubeflow
+  - Metaflow
+  - Tecton
+  - Feast
+  - JAX
+  - CUDA
+  - DeepSpeed
+  - Megatron-LM
+  - LangSmith
+  - Langfuse
+  - ONNX
+  - TensorRT
+  - SciPy
+  - Matplotlib
+  - Streamlit
+  - n8n
+  # testing, design and work tools
+  - Jest
+  - Playwright
+  - Cypress
+  - Selenium
+  - Figma
+  - Jira
+  - Confluence
+  - Claude Code
+  - GitHub Copilot
+
+ambiguous: [Go, Rust, Ruby, Rails, Scala, Swift, Julia, Perl, Spark, Flink, Beam, Hive, Ray, Dask, Hex, Excel, Segment, Cursor, Copilot, Temporal, Bootstrap]
