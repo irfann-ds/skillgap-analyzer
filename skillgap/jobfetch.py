@@ -1,6 +1,7 @@
 """Fetch a job description from a URL.
 
 Strategy, most reliable first:
+0. Greenhouse, a job board many companies use, offers each ad through a public API.
 1. schema.org JobPosting JSON-LD, which most career sites embed for Google Jobs
    (Greenhouse, Lever, Workday, Personio, SmartRecruiters, StepStone, ...).
 2. Main-content extraction of the page with trafilatura.
@@ -26,12 +27,18 @@ from lxml import html as lxml_html
 MAX_BYTES = 3_000_000
 TIMEOUT = 15
 MAX_REDIRECTS = 5
+MIN_PAGE_WORDS = 200   # shorter pages were menus or job lists, never a full ad
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 SkillGapAnalyzer",
     "Accept-Language": "en,de;q=0.8",
 }
 LOGIN_WALLED = ("linkedin.com", "indeed.", "glassdoor.", "xing.com")
+
+
+# Title of a page shown instead of the job: it was filled, or the link leads to the job list.
+_NOT_A_JOB = re.compile(r"\bsorry\b|no longer (available|open|accepting)|not found|has been filled|"
+                        r"\b(open|all) (roles|positions|jobs)\b|^careers?( at [\w ]+)?$", re.I)
 
 
 class JobFetchError(Exception):
@@ -43,7 +50,7 @@ class JobPosting:
     title: str
     company: str
     text: str
-    source: str   # "json-ld" | "page" | "pasted"
+    source: str   # "greenhouse" | "json-ld" | "page" | "pasted"
     url: str = ""
 
 
@@ -79,6 +86,9 @@ def _get(url: str) -> requests.Response:
 
 def fetch_job(url: str) -> JobPosting:
     url = _check_url(url)
+    job = _from_greenhouse(url)
+    if job:
+        return job
     host = urlparse(url).hostname or ""
     try:
         resp = _get(url)
@@ -98,7 +108,32 @@ def fetch_job(url: str) -> JobPosting:
     if len(posting.text) < 300:
         hint = "This site needs a login" if any(d in host for d in LOGIN_WALLED) else "The page had almost no readable text"
         raise JobFetchError(f"{hint}, so please paste the job description text instead.")
+    if posting.source == "page" and (_NOT_A_JOB.search(posting.title)
+                                     or len(posting.text.split()) < MIN_PAGE_WORDS):
+        raise JobFetchError("That page does not show a job ad. The job may be closed. "
+                            "If you can still see it, please paste its text instead.")
     return posting
+
+
+def _from_greenhouse(url: str) -> JobPosting | None:
+    """greenhouse.io/acme/jobs/123, or a company page like acme.com/job?gh_jid=123."""
+    on_board = re.search(r"greenhouse\.io/([\w-]+)/jobs/(\d+)", url)
+    on_site = re.search(r"[?&]gh_jid=(\d+)", url)
+    if on_board:
+        board, job_id = on_board.groups()
+    elif on_site:   # the board is usually named like the website
+        board, job_id = (urlparse(url).hostname or "").split(".")[-2:][0], on_site[1]
+    else:
+        return None
+    try:
+        resp = requests.get(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs/{job_id}",
+                            headers=HEADERS, timeout=TIMEOUT)
+        resp.raise_for_status()
+        job = resp.json()
+    except requests.RequestException:
+        return None   # fall back to reading the page
+    return JobPosting(title=job["title"].strip(), company=job.get("company_name") or "",
+                      text=html_to_text(job["content"]), source="greenhouse", url=url)
 
 
 def parse_job_page(page: str, url: str = "") -> JobPosting:
@@ -154,7 +189,9 @@ def _is_job_posting(item: dict) -> bool:
 def html_to_text(fragment: str) -> str:
     """Job descriptions in JSON-LD are HTML (sometimes escaped twice). Keep list
     items and headings on their own lines, because section structure matters."""
-    fragment = html.unescape(fragment) if "&lt;" in fragment else fragment
+    for _ in range(2):
+        if re.search("&(amp;)?lt;", fragment):
+            fragment = html.unescape(fragment)
     try:
         tree = lxml_html.fromstring(f"<div>{fragment}</div>")
     except (ValueError, lxml_html.etree.ParserError):

@@ -44,8 +44,8 @@ def cached_fetch(url: str):
 
 
 @st.cache_data(show_spinner="Reading the job requirements...", ttl=3600)
-def cached_parse(text: str, title: str) -> JobRequirements:
-    return get_job_parser().parse(text, title=title)
+def cached_parse(text: str, title: str, company: str) -> JobRequirements:
+    return get_job_parser().parse(text, title=title, company=company)
 
 
 def show_skill(res, added: set[str]):
@@ -96,7 +96,7 @@ st.header("Match your resume to a job")
 st.subheader("1. The job")
 mode = st.radio("How do you want to add the job description?", ["Paste the text", "Link to the job ad", EXAMPLE],
                 horizontal=True, label_visibility="collapsed")
-job_title, job_text = "", ""
+job_title, company, job_text = "", "", ""
 if mode == "Link to the job ad":
     url = st.text_input("Job ad link", placeholder="https://boards.greenhouse.io/company/jobs/123")
     st.caption("Works with most company career pages (Greenhouse, Lever, Workday, Personio, ...). "
@@ -124,7 +124,7 @@ if job_text and len(job_text.split()) < 40:
 job = None
 if job_text:
     st.subheader("2. Check the skills this job asks for")
-    parsed = cached_parse(job_text, job_title)
+    parsed = cached_parse(job_text, job_title, company)
     if parsed.skills or parsed.extra_terms:
         st.caption("Read automatically, so it can be wrong. Double-click a cell to change it, choose *Not needed* "
                    "to leave a skill out, or add a missing skill in the empty last row. The score updates as you edit.")

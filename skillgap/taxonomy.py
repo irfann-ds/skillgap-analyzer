@@ -22,6 +22,7 @@ class Skill:
     cs_aliases: tuple[str, ...] = ()
     semantic: bool = True
     examples: tuple[str, ...] = ()
+    needs: str = ""   # pattern a sentence must contain for a meaning match
     implies: tuple[str, ...] = ()
 
 
@@ -41,6 +42,7 @@ def load_skills() -> dict[str, Skill]:
             cs_aliases=tuple(item.get("cs_aliases", [])),
             semantic=item.get("semantic", True),
             examples=tuple(item.get("examples", [])),
+            needs=item.get("needs", ""),
             implies=tuple(item.get("implies", [])),
         )
     for sk in skills.values():
@@ -48,3 +50,11 @@ def load_skills() -> dict[str, Skill]:
         if bad:
             raise ValueError(f"{sk.id} implies unknown skills: {bad}")
     return skills
+
+
+@lru_cache(maxsize=1)
+def load_ambiguous() -> dict[str, tuple[str, str]]:
+    """{name: (words the line needs, words it must not have)}"""
+    raw = yaml.safe_load((DATA_DIR / "skills.yaml").read_text(encoding="utf-8"))
+    return {name: (rule.get("with", ""), rule.get("without", ""))
+            for rule in raw["ambiguous"] for name in rule["names"]}

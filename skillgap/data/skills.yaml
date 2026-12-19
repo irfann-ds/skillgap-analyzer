@@ -11,6 +11,7 @@
 #   semantic     false = only trust exact aliases. Used for named tools/products:
 #                a meaning match on 'Kubernetes' just finds sentences about containers.
 #   examples     extra phrasings for layer 2, written generically (not copied from eval resumes)
+#   needs        pattern a sentence must contain before a layer 2 match counts
 #   implies      other skill ids this one proves (PyTorch => Python)
 #
 # Draft written with an LLM, to be reviewed by hand.
@@ -27,7 +28,7 @@ skills:
   - id: javascript
     name: JavaScript / TypeScript
     category: Programming
-    aliases: [javascript, typescript, node.js, nodejs, ecmascript, es6]
+    aliases: [javascript, java script, java scripts, typescript, node.js, nodejs, ecmascript, es6]
     cs_aliases: [JS, TS]
     description: Building web front ends or Node.js services in JavaScript or TypeScript.
     semantic: false
@@ -52,31 +53,36 @@ skills:
     category: Data
     aliases: [sql, postgresql, postgres, mysql, sqlite, t-sql, pl/sql, sql server]
     description: Writing SQL queries, joins and aggregations against relational databases.
+    needs: 'databases?|quer(y|ies)|relational|schema|tables|data model|warehouse'
 
   - id: git
     name: Git & version control
     category: Engineering practices
     aliases: [versionskontrolle, versionsverwaltung, git, github, gitlab, bitbucket, version control]
     description: Version control with branches, pull requests and code review.
+    needs: 'version(ing|ed| control)\b|branches|merge|pull request|commit|repositor|code review'
 
   - id: linux
     name: Linux & shell
     category: Engineering practices
     aliases: [linux, bash, shell scripting, ubuntu, unix, zsh]
     description: Working on the Linux command line and writing shell scripts.
+    needs: '\b(linux|unix|shell|bash|terminal|servers?)\b|command.line'
 
   - id: testing
     name: Software testing
     category: Engineering practices
     aliases: [softwaretests, testautomatisierung, test coverage, test design, automated testing, automated tests, pytest, unittest, unit testing, unit tests, integration tests, test-driven development, tdd]
     description: Writing automated unit and integration tests for code.
+    needs: 'software|code|automat|\bunit\b|regression|test scripts|test suite'
 
   # ---------- Backend & deployment ----------
   - id: rest-apis
     name: REST APIs
     category: Backend
-    aliases: [api design, api integrations, rest services, rest api, rest apis, restful, api development, openapi, swagger]
+    aliases: [api design, api integration, api integrations, rest services, rest api, rest apis, restful, api development, openapi, swagger]
     description: Designing and building HTTP endpoints that other services or front ends call.
+    needs: '\bAPIs?\b|endpoint|HTTP|web service|JSON'
     examples:
       - Exposed the service through HTTP endpoints used by web and mobile clients.
       - Built backend endpoints returning JSON for other teams to integrate with.
@@ -116,12 +122,14 @@ skills:
     category: Deployment
     aliases: [cloud infrastructure, cloud-native, aws, amazon web services, azure, gcp, google cloud, ec2, s3, lambda functions, cloud run, sagemaker, vertex ai, bedrock]
     description: Deploying and running services on cloud infrastructure from AWS, Azure or Google Cloud.
+    needs: 'cloud|\bAWS\b|Azure|hosted|hosting|serverless|SaaS|IaaS'
 
   - id: ci-cd
     name: CI/CD
     category: Deployment
     aliases: [ci/cd, ci cd, github actions, gitlab ci, jenkins, continuous integration, continuous deployment, circleci]
     description: Automated pipelines that build, test and deploy code on every change.
+    needs: '^(?=.*(deploy|releas|ship))(?=.*(automat|continuous|every|commit|push|merge|code))'
 
   # ---------- Data & ML foundations ----------
   - id: numpy-pandas
@@ -134,8 +142,9 @@ skills:
   - id: statistics
     name: Statistics & probability
     category: ML foundations
-    aliases: [statistik, statistische modelle, wahrscheinlichkeitsrechnung, a/b experiments, statistics, statistical analysis, probability, hypothesis testing, a/b testing, a/b tests, a/b test, causal inference, statistical methods, statistical modeling, statistical modelling, statistical rigour, regression analysis, bayesian]
+    aliases: [statistik, statistische modelle, wahrscheinlichkeitsrechnung, a/b experiments, statistics, statistical analysis, statistical analyses, statistical rigor, probability, hypothesis testing, a/b testing, a/b tests, a/b test, causal inference, statistical methods, statistical modeling, statistical modelling, statistical rigour, regression analysis, bayesian]
     description: Applying statistical methods such as hypothesis tests, confidence intervals and regression.
+    needs: 'statistic(s|al (model|method|anal|test|tool))|experiment|hypothes|confidence interval|significan|regression (model|anal)|correlat|analysis of variance'
     examples:
       - Ran experiments and checked whether differences were statistically significant.
       - Reported confidence intervals and effect sizes from controlled experiments.
@@ -195,6 +204,7 @@ skills:
     category: ML foundations
     aliases: [computer vision, image classification, object detection, opencv, yolo, image segmentation]
     description: Building models that classify, detect or segment objects in images and video.
+    needs: 'image|computer vision|recogni[sz]|detect|object'
     examples:
       - Trained a model to recognise objects or defects in photos.
       - Built an image recognition model using convolutional networks.
@@ -211,6 +221,7 @@ skills:
     category: Generative AI
     aliases: [openai api, openai, anthropic api, claude api, gemini api, mistral api, cohere api, azure openai, chat completions]
     description: Calling hosted language model APIs from code and handling tokens, streaming and rate limits.
+    needs: '^(?=.*(API|endpoint|provider|integrat|call|hosted|app|connect|build|built|us(e|ing)\b))(?=.*(\b(LLMs?|GPT|Claude|Gemini|AI)\b|language model|hosted model))'
     examples:
       - Integrated GPT or Claude models into the product by calling the provider's API.
       - Sent requests to a hosted language model and handled rate limits, retries and streaming responses.
@@ -221,6 +232,7 @@ skills:
     category: Generative AI
     aliases: [prompt engineering, prompt design, few-shot prompting, chain-of-thought, system prompts, prompting, prompts]
     description: Designing and iterating on instructions and examples given to a language model to get reliable output.
+    needs: '^(?=.*(prompt|instruction))(?=.*(\b(AI|ML|LLMs?|GPT|NLP|models?|chatbot|assistant)\b|language model|machine learning|neural))'
 
   - id: embeddings
     name: Embeddings & semantic search
@@ -240,6 +252,7 @@ skills:
     category: Generative AI
     aliases: [rag, retrieval-augmented generation, retrieval augmented generation, retrieval pipeline, chunking strategy]
     description: Retrieving relevant documents and passing them to a language model so its answers are grounded in that content.
+    needs: 'retriev|document|knowledge base|passage|ground|look(s|ed|ing)? up|sources|notes|search'
     implies: [llms]
     examples:
       - Looked up the most relevant documents for a question and had the model answer using only those documents.
@@ -250,6 +263,7 @@ skills:
     category: Generative AI
     aliases: [fine-tuning, fine tuning, finetuning, fine-tuned, lora, qlora, peft, instruction tuning, rlhf]
     description: Adapting a pretrained model to a task or domain by training it further on custom data.
+    needs: '^(?=.*(fine|tun(e|ing)|adapt|customi[sz]|train))(?=.*(LLM|GPT|BERT|language model|pre-?trained|foundation model))'
     implies: [llms]
 
   - id: ai-agents
@@ -257,6 +271,7 @@ skills:
     category: Generative AI
     aliases: [ai agents, ai agent, llm agents, agentic, tool use, tool calling, function calling, multi-agent, react agent, mcp, model context protocol]
     description: Building systems where a language model plans steps and calls tools or APIs to complete tasks.
+    needs: '\bagents?\b|\b(calls?|called|calling|chooses?|decides?)\b.*\b(tools?|functions?|APIs?)\b'
 
   - id: llm-frameworks
     name: LLM frameworks
@@ -271,14 +286,16 @@ skills:
     category: Generative AI
     aliases: [ollama, llama 2, llama 3, llama.cpp, vllm, mistral 7b, mixtral, open-source llm, open-source llms, local llm, self-hosted llm]
     description: Running and serving open-weight language models on your own hardware.
+    needs: 'open[- ](source|weight)|\blocal|self-host|own (hardware|server|machine|laptop|GPU)|on-prem|offline'
     implies: [llms]
 
   - id: multimodal
     name: Multimodal AI
     category: Generative AI
-    aliases: [multimodal, vision-language, image generation, stable diffusion, dall-e, whisper, speech-to-text, text-to-speech]
-    cs_aliases: [CLIP]
+    aliases: [multimodal, vision-language, image generation, stable diffusion, whisper, speech-to-text, text-to-speech]
+    cs_aliases: [CLIP, DALL-E, DALL·E]
     description: Working with models that handle images, audio or speech together with text.
+    needs: '^(?=.*(image|audio|speech|voice|video|photo))(?=.*(\b(AI|ML|models?|LLMs?)\b|generat|transcri|synthes|recogni))'
 
   # ---------- Quality, safety & operations ----------
   - id: llm-evaluation
@@ -286,6 +303,7 @@ skills:
     category: AI quality & safety
     aliases: [llm evaluation, evals, eval harness, ragas, llm-as-a-judge, llm as a judge, hallucination rate, benchmarking llms]
     description: Measuring the quality of language model output with test sets, metrics and automated graders.
+    needs: '^(?=.*(evaluat|benchmark|judge|grad(e|ing)|quality|accuracy|metric|test))(?=.*(LLM|GPT|prompt|language model|generat|\bAI\b|chatbot|assistant|answers?))'
     examples:
       - Built evaluation sets and automated graders to measure the quality of LLM features.
 
@@ -294,15 +312,69 @@ skills:
     category: AI quality & safety
     aliases: [ai safety, guardrails, prompt injection, content moderation, responsible ai, red teaming, jailbreak, pii redaction, bias and fairness]
     description: Protecting AI systems against misuse, prompt injection, harmful output and leaking private data.
+    needs: '^(?=.*(misuse|harmful|unsafe|inject|leak|moderat|jailbreak|toxic|hallucinat|private data|personal data))(?=.*(\b(AI|ML|LLMs?|GPT|NLP|models?|chatbot|assistant)\b|language model|machine learning|neural))'
 
   - id: mlops
     name: MLOps & model deployment
     category: Deployment
     aliases: [mlops, llmops, model deployment, model serving, mlflow, weights & biases, wandb, ml ops, model monitoring, model registry, bentoml, triton]
     description: Deploying, versioning and monitoring machine learning models in production.
+    needs: '\b(AI|ML|LLMs?|GPT|NLP|models?|chatbot|assistant)\b|language model|machine learning|neural'
 
   - id: cost-optimization
     name: Latency & cost optimisation
     category: AI quality & safety
-    aliases: [token costs, token usage, cost optimization, prompt caching, response caching, quantization, latency optimization]
+    aliases: [token costs, token usage, cost optimization, cost optimisation, prompt caching, response caching, quantization, latency optimization, latency optimisation]
     description: Reducing the running cost and response time of AI model inference, for example by caching LLM responses, quantizing models or routing requests to smaller models.
+    needs: '^(?=.*(cost|latenc|cach|quanti[sz]|memory|throughput|speed|fast|cheap|token|response time|optimi[sz]))(?=.*(\b(AI|ML|LLMs?|GPT|NLP|models?|chatbot|assistant)\b|language model|machine learning|neural|inference))'
+
+# Names that also mean something else. A match only counts if the rest of the line has a
+# `with` word and no `without` word. A line of one or two words ("R", "Fine-tuning") is a
+# skill list entry, so it needs no `with` word.
+ambiguous:
+  - names: [R]
+    with: '\b(Python|SQL|SAS|SPSS|Stata|MATLAB|Java|Julia|Scala|C\+\+|Excel|Tableau|VBA|ggplot2?|Shiny|RStudio|languages?|packages?|scripts?|coding|code)\b|program|statist|data|analy|\b(in|using|with|of) R\b'
+  - names: [mcp]
+    without: '\bmicrosoft (certified|MCP)|\bMCS[AED]\b|\bMCITP\b|\bCCNA\b|\bCompTIA\b|\bA\+|\bMCP\W{1,3}(Microsoft )?Windows'
+  - names: [TS]
+    without: '\bTS ?/{1,2} ?SCI|\bISO ?/ ?TS|\bTS \d|clearance|technical (service|solution|support)|consult'
+  - names: [aws]
+    without: 'weld|braz|\bD1\.\d|\b(CWI|ANSI|ASME)\b'
+  - names: [gcp]
+    without: '\b(GMP|GLP|ICH|CFR|FDA|CITI)\b|clinical|\bGCP.s\b'
+  - names: [sql]
+    without: 'qualified leads?|\bSQL injection'
+  - names: [java]
+    without: 'Central Java|Indonesia'
+  - names: [tool use]
+    without: 'hand tool|power tool|power and hand'
+  - names: [containerized, containerised]
+    without: 'cargo|freight|shipping|data cent(er|re) design'
+  - names: [bash]
+    without: '(school|charity|summer|winter) bash|birthday'
+  - names: [helm]
+    without: '\b(the|at) helm\b'
+  - names: [haystack]
+    without: 'needle|in a haystack'
+  - names: [bedrock]
+    with: '\b(AWS|Amazon|Azure|GCP|Vertex|SageMaker|Claude|Anthropic|OpenAI|LLMs?|AI)\b'
+  - names: [cnn, cnns, rnn, lstm, yolo, neural network, neural networks]
+    with: 'neural|RNN|LSTM|learning|model|vision|image|detect|train|PyTorch|TensorFlow|Keras|transformer'
+    without: 'news|county|Pixar'
+  - names: [torch, triton]
+    with: 'PyTorch|TensorFlow|transformers|CUDA|NumPy|pandas|JAX|\btorch\.|vLLM|TensorRT|Python|\b(GPU|ML|AI|model|kernel)s?\b'
+  - names: [polars]
+    with: 'Python|pandas|data|SQL|dbt|Spark'
+  - names: [chroma]
+    with: 'vector|Pinecone|Weaviate|FAISS|Qdrant|RAG|LLM|LangChain|embedding'
+  - names: [tokenization]
+    with: '\b(NLP|LLMs?|text|tokenizers?|language models?|transformers?|corpus|pre-?training|multimodal|vision|lemmati[sz]ation|stemming)\b'
+  - names: [quantization]
+    without: 'DNA|PCR'
+  - names: [fine-tuned, guardrails, prompts, prompting]
+    with: '\b(AI|ML|LLMs?|GPT|BERT|RAG|NLP|agents?|agentic|models?|embeddings|ChatGPT|Claude|Copilot|PyTorch|transformers?|chatbots?|inference|evals|context|RLHF|SFT|LoRA|pre-?training)\b|neural|machine learning|deep learning'
+    without: 'model organism|permission prompt'
+  - names: [statistics]
+    without: '\b(reports?|reporting|track(s|ed|ing)?|maintain(s|ed|ing)?|monitor(s|ed|ing)?|record(s|ed|ing)?|compil(e|es|ed|ing)|prepar(e|es|ed|ing)|weekly|monthly|sales|vital|customer|safety|web|production|EEOC|employee|maintenance|delinquency|industry|operational|team) (\w+ ){0,3}statistics\b|\bstatistics (and reports?|for each|on most|monthly)'
+  - names: [probability]
+    without: 'probability of (insurance|success|project|clos|winning)|(low|high|highest)-probability'

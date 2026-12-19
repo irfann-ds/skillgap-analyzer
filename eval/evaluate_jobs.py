@@ -160,9 +160,9 @@ def main() -> None:
         print("  " + s.row(f"t={t:.3f}") + f"  level acc={lvl:5.1%}")
         if s.f1 > best_f1 + 1e-9:
             best_t, best_f1 = t, s.f1
-    print(f"\nBest dev threshold: {best_t}\n")
+    print(f"\nBest dev threshold: {best_t}. Reported at the app's {JD_SEMANTIC_THRESHOLD}.\n")
 
-    parser = JobParser(semantic=semantic, threshold=best_t)
+    parser = JobParser(semantic=semantic)
     final = {j["id"]: parser.parse(j["text"]) for j in jobs}
     report(jobs, final, args.errors)
 

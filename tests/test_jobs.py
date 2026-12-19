@@ -1,6 +1,7 @@
 """Job-description parsing and fetching (offline; semantic layer covered by eval/evaluate_jobs.py)."""
 
 import io
+import json
 from pathlib import Path
 
 import pytest
@@ -36,7 +37,7 @@ def parser():
 @pytest.mark.parametrize("heading, level", [
     ("Requirements", "must"), ("You Might Be a Good Fit If You Have", "must"), ("Your profile:", "must"),
     ("Nice to have", "nice"), ("Preferred qualifications", "nice"), ("Bonus points", "nice"),
-    ("About us", "skip"), ("About Anthropic", "skip"), ("What we offer", "skip"), ("Benefits", "skip"),
+    ("About us", "skip"), ("About Anthropic", "skip"), ("What we offer", "skip"), ("Benefits", "skip"), ("What’s in it for you", "skip"),
     ("About the role", "must"), ("Apply for this job", "skip"),
 ])
 def test_classify_heading(heading, level):
@@ -193,7 +194,7 @@ def test_redirect_to_private_address_is_blocked(monkeypatch):
 
 
 def test_normal_redirect_is_followed(monkeypatch):
-    page = "<html><body><article><p>" + "We need a Python developer. " * 30 + "</p></article></body></html>"
+    page = "<html><body><article><p>" + "We need a Python developer. " * 50 + "</p></article></body></html>"
     _fake_site(monkeypatch, {"http://93.184.215.14/job": "/jobs/1", "http://93.184.215.14/jobs/1": page})
     assert "Python developer" in fetch_job("http://93.184.215.14/job").text
 
@@ -211,3 +212,81 @@ def test_example_shows_matched_and_missing_skills():
     assert {"pytorch", "sql", "docker"} <= {r.skill_id for r in report.matched}
     assert {"kubernetes", "extra:Snowflake"} <= {r.skill_id for r in report.missing}
     assert not {"java", "extra:Tableau"} & {r.skill_id for r in report.matched + report.missing}
+
+
+def test_looking_for_section_is_kept_after_a_skipped_one():
+    job = JobParser().parse("About the team\nWe build things.\nWhat we’re looking for\n- Python and Docker")
+    assert {"python", "docker"} <= job.skills.keys()
+
+
+def test_heading_with_emoji_ends_a_skipped_section():
+    job = JobParser().parse("About us\nWe build things.\n🚀 What you bring\n- Python and Docker")
+    assert {"python", "docker"} <= job.skills.keys()
+
+
+def test_employer_and_customers_are_not_tools():
+    text = ("At Figma, we build design tools.\nMore than 50,000 companies (including OpenAI, Coinbase, and Ramp) use it.\n"
+            "Requirements\n- React and Snowflake\n- You know Figma, GitLab and Grafana")
+    job = JobParser().parse(text, company="Grafana Labs")
+    assert set(job.extra_terms) == {"React", "Snowflake"}
+
+
+@pytest.mark.parametrize("title, body", [
+    ("We're sorry… the job you are trying to apply for has been filled", "We believe in food. " * 40),
+    ("Careers | Open Roles", "We embrace diverse perspectives. " * 40),
+    ("Job Detail", "Our products move your data to the cloud. " * 15),   # far too short for a job ad
+])
+def test_page_without_a_job_is_rejected(monkeypatch, title, body):
+    page = f"<html><head><title>{title}</title></head><body><article><h2>Who are we</h2><p>{body}</p></article></body></html>"
+    _fake_site(monkeypatch, {"http://93.184.215.14/job": page})
+    with pytest.raises(JobFetchError, match="job ad"):
+        fetch_job("http://93.184.215.14/job")
+
+
+def test_customer_names_are_not_tools():
+    job = JobParser().parse("Requirements\n- Python, Kafka\nAbout our product\n"
+                            "Notable customers include Cloudflare, Nvidia and Salesforce.\n"
+                            "The best companies run on Brex, including DoorDash, Coinbase and Zoom.")
+    assert set(job.extra_terms) == {"Kafka"}
+
+
+def test_company_heading_with_emoji_is_skipped():
+    assert classify_heading("🚀 About WRITER") == "skip"
+
+
+def test_twice_escaped_html_is_read():
+    assert html_to_text("&amp;lt;p&amp;gt;Intro&amp;lt;/p&amp;gt;&amp;lt;ul&amp;gt;&amp;lt;li&amp;gt;One&amp;lt;/li&amp;gt;&amp;lt;/ul&amp;gt;") == "Intro\n• One"
+
+
+def test_employer_is_not_a_skill_to_have():
+    job = JobParser().parse("Requirements\n- You like GitLab and Python", company="GitLab")
+    assert set(job.skills) == {"python"}
+
+
+def test_departments_and_conferences_are_not_tools():
+    job = JobParser().parse("Requirements\n- Work with teams such as Product, Marketing, RevOps and Legal\n"
+                            "- Papers at venues such as NeurIPS, ICML and CVPR\n- Follow us on LinkedIn and X\n- Skills in React, .NET, and CI/CD")
+    assert set(job.extra_terms) == {"React", ".NET"}
+
+
+@pytest.mark.parametrize("url", [
+    "https://job-boards.greenhouse.io/acme/jobs/123",
+    "https://www.acme.com/careers/job?gh_jid=123",
+])
+def test_greenhouse_job_is_read_from_its_api(monkeypatch, url):
+    asked = []
+
+    def get(url, **kwargs):
+        asked.append(url)
+        resp = requests.Response()
+        resp.status_code = 200
+        resp._content = json.dumps({"title": "Data Engineer", "company_name": "Acme",
+                                    "content": "&lt;p&gt;" + "We need Python. " * 30 + "&lt;/p&gt;"}).encode()
+        return resp
+
+    monkeypatch.setattr("skillgap.jobfetch.requests.get", get)
+    monkeypatch.setattr("skillgap.jobfetch._check_url", lambda u: u)
+    job = fetch_job(url)
+    assert (job.title, job.company) == ("Data Engineer", "Acme")
+    assert job.text.startswith("We need Python.")
+    assert asked == ["https://boards-api.greenhouse.io/v1/boards/acme/jobs/123"]

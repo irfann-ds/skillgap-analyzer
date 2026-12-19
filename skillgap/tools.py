@@ -31,6 +31,21 @@ _GENERIC = {
     "etc", "others", "similar", "equivalent", "and more", "the like", "frameworks", "tools",
     "languages", "databases", "platforms", "libraries", "other", "related field", "computer science",
     "mathematics", "physics", "engineering", "written", "verbal", "spoken",
+    # already covered by the CI/CD skill, or pieces of 'TCP/IP', 'Pub/Sub', 'BS/MS'
+    "ci", "cd", "ip", "sub", "ms", "bs",
+    # departments and fields
+    "product", "design", "marketing", "sales", "security", "finance", "legal", "data", "cloud", "software",
+    "it", "infrastructure", "networking", "testing", "build", "partners", "support", "operations", "hr",
+    "people", "customer success", "account management", "revops", "devrel", "infosec", "secops", "devsecops",
+    "data engineering", "software engineer", "software engineering", "iaas", "paas", "erp", "crm", "iot",
+    # companies, not their products
+    "google", "microsoft", "meta", "amazon", "nvidia", "anthropic",
+    # research conferences
+    "neurips", "icml", "iclr", "cvpr", "iccv", "eccv", "corl", "icra", "iros", "rss", "acl", "emnlp", "naacl",
+    "sigir", "kdd", "aaai", "jmlr", "tmlr", "recsys", "pldi", "popl", "icse", "www",
+    # 'follow us on LinkedIn and X', regions, and other words that are not tools
+    "linkedin", "x", "apac", "emea", "latam", "pub", "production", "manufacturing", "configure",
+    "computer engineering", "electrical engineering",
 }
 
 
@@ -118,7 +133,7 @@ def _split_items(fragment: str) -> list[str]:
     fragment = re.sub(r"\bA/B[- ](tests?|testing)\b", "", fragment, flags=re.I)
     items = []
     for c in re.split(r",|/|;|\||\bor\b|\band\b|\betc\b", fragment):
-        term = re.sub(r"^.*\b(?:like|such as)\s+", "", c).strip(" .:()-•*\"'")   # 'frameworks like X'
+        term = re.sub(r"^.*\b(?:like|such as)\s+", "", c).lstrip(" :()-•*\"'").rstrip(" .:()-•*\"'")   # 'frameworks like X'
         if term:
             items.append(term)
     return items
@@ -146,7 +161,7 @@ def find_listed_tools(line: str, known: set[str], named_tech: set[str] = frozens
             continue
         for t in items:
             low = t.lower()
-            if low in known or low in _GENERIC or re.search(r"\b(years?|experience|knowledge|ability|skills?)\b", low):
+            if low in known or low in _GENERIC or re.fullmatch(r"[A-Z]{2,}s", t) or re.search(r"\b(years?|experience|knowledge|ability|skills?)\b", low):
                 continue
             if not all(w[0].isupper() or _tool_like(w, known) for w in t.split()) and not find_tools(t):
                 continue   # 'GPU acceleration', 'orchestration': a topic, not a name

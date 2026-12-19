@@ -26,7 +26,7 @@ and resume.
 Your resume is processed on the computer that runs the app: your own if you run it
 yourself, or the hosting server if you use an online version. The app does not save it
 and does not send it to any other service. If you use a job link, the app downloads that
-page.
+page. Greenhouse jobs are read from Greenhouse's public API.
 
 ## How it works
 
@@ -34,7 +34,7 @@ page.
 |---|---|
 | Read the job ad | Structured job data on the page if there is any, otherwise the main text |
 | Find what is required | Headings and wording decide must-have, nice-to-have or ignored (benefits, company info) |
-| Match skills by name | Aliases (*sklearn* = scikit-learn), typos, and skills that imply others (PyTorch → Python) |
+| Match skills by name | Aliases (*sklearn* = scikit-learn), typos in single names, and skills that imply others (PyTorch → Python) |
 | Match skills by meaning | A small language model (`all-MiniLM-L6-v2`, runs locally) for skills that are described but not named |
 | Score | Share of required skills found, with must-haves counting double |
 
@@ -57,17 +57,29 @@ The language model (about 90 MB) is downloaded the first time you run an analysi
 
 ## How accurate is it?
 
-Measured on real data that was not used to tune the app. F1 combines how many skills are
-found with how many of those are right.
+**Large check.** I ran the app on 2,132 public resumes and 27,231 job ads from 252
+companies. It never crashed. Part of the documents were used to find and fix mistakes. The
+rest were opened only after the code was frozen, to compare the old and new versions:
+
+| Of the skills the app shows, how many are right? | Before | After |
+|---|---|---|
+| 1,132 unseen resumes from all kinds of jobs, all 265 skills checked | 69% | 83% |
+| Unseen job ads, skills matched by name (150 checked) | | 92% |
+| Unseen job ads, skills matched by meaning (120 checked) | | 86% |
+| Unseen job ads, other tool names (150 checked) | | 85% |
+
+In an earlier round on 139 resumes, mostly from IT and business, 93% were right.
+
+**Small labelled sets.** These also count the skills the app misses (F1 combines both):
 
 | | F1 |
 |---|---|
-| Skills in real resumes (5 resumes) | 91.8% |
-| Skills in real job ads (6 ads) | 91.5% |
+| Skills in real resumes (5 resumes) | 93.3% |
+| Skills in real job ads (6 ads) | 94.7% |
 | Other tool names in real job ads (6 ads) | 96.8% |
 
-These are small samples, and the correct answers were labelled by an AI assistant, not
-checked by a second person. Method, all results and known mistakes: [eval/README.md](eval/README.md).
+The answers were judged by an AI assistant, not checked by a second person, and few of the
+resumes are from data or AI roles. Method, all results and known mistakes: [eval/README.md](eval/README.md).
 
 ## Known limits
 
