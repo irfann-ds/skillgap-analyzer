@@ -1,9 +1,8 @@
 # Shared skill taxonomy.
-# One entry per skill, reused by every role (a role only says which skills it
-# needs and how much). Later, job descriptions get mapped onto these same ids.
+# One entry per skill. Job ads and resumes are both mapped onto these ids.
 #
 # Fields
-#   id           stable key, used by roles and labels
+#   id           stable key, used by the evaluation labels
 #   name         display name
 #   category     grouping for reports
 #   aliases      case-insensitive phrases that mean this skill (layer 1)

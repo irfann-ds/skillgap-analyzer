@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from .matcher import AliasMatcher, Match, SemanticMatcher
 from .sections import line_level, split_clauses, split_sections
-from .taxonomy import Role, load_skills
+from .taxonomy import load_skills
 from .tools import find_listed_tools, find_tools
 
 JD_SEMANTIC_THRESHOLD = 0.55  # chosen on the dev ads in eval/jobs.yaml
@@ -25,9 +25,6 @@ class JobRequirements:
     extra_terms: dict[str, str] = field(default_factory=dict)  # tools outside the taxonomy -> level
     sections: list[tuple[str, str]] = field(default_factory=list)
     added: set[str] = field(default_factory=set)  # what the candidate added by hand
-
-    def as_role(self) -> Role:
-        return Role(id="job", name=self.title or "This job", requirements=dict(self.skills))
 
 
 class JobParser:

@@ -8,7 +8,7 @@ from docx import Document
 
 from skillgap.extract import chunk, extract_text, fix_broken_ligatures
 from skillgap.matcher import AliasMatcher, is_keyword_list, add_implied
-from skillgap.taxonomy import list_roles, load_role, load_skills
+from skillgap.taxonomy import load_skills
 
 
 @pytest.fixture(scope="module")
@@ -66,11 +66,6 @@ def test_docx_tables_are_read():
     buf = io.BytesIO()
     doc.save(buf)
     assert "FastAPI" in extract_text(buf.getvalue(), "cv.docx")
-
-
-def test_roles_reference_known_skills():
-    for role_id in list_roles():
-        load_role(role_id)   # raises on unknown skill ids or levels
 
 
 def test_visual_studio_is_not_rstudio():

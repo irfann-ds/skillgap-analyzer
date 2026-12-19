@@ -1,4 +1,4 @@
-"""Compare a resume against a job (or a preset role) and produce a skill-gap report."""
+"""Compare a resume against a job and produce a skill-gap report."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from .jobparse import JobRequirements
 from .matcher import AliasMatcher, HybridMatcher, Match
-from .taxonomy import WEIGHTS, Role, load_role, load_skills
+from .taxonomy import WEIGHTS, load_skills
 from .tools import tool_skill
 
 EXTRA_CATEGORY = "Other tools named in the job"
@@ -24,7 +24,6 @@ class SkillResult:
 
 @dataclass
 class GapReport:
-    role: str
     score: float
     must_have_coverage: tuple[int, int]  # (found, total)
     matched: list[SkillResult] = field(default_factory=list)
@@ -40,21 +39,18 @@ def find_terms(text: str, terms: list[str]) -> dict[str, Match]:
     return AliasMatcher({t: tool_skill(t, EXTRA_CATEGORY) for t in terms}).match(text)
 
 
-def analyze(text: str, target: Role | str | JobRequirements,
-            matcher: HybridMatcher | None = None) -> GapReport:
-    job = target if isinstance(target, JobRequirements) else None
-    role = job.as_role() if job else (load_role(target) if isinstance(target, str) else target)
+def analyze(text: str, job: JobRequirements, matcher: HybridMatcher | None = None) -> GapReport:
     matcher = matcher or HybridMatcher()
     skills = load_skills()
     found = matcher.match(text)
 
     results: list[SkillResult] = []
-    for skill_id, level in role.requirements.items():
+    for skill_id, level in job.skills.items():
         sk = skills[skill_id]
-        asked = job.evidence[skill_id].evidence if job and skill_id in job.evidence else ""
+        asked = job.evidence[skill_id].evidence if skill_id in job.evidence else ""
         results.append(SkillResult(skill_id, sk.name, sk.category, level, found.get(skill_id), asked))
 
-    if job and job.extra_terms:
+    if job.extra_terms:
         extra_found = find_terms(text, list(job.extra_terms))
         for term, level in job.extra_terms.items():
             results.append(SkillResult(f"extra:{term}", term, EXTRA_CATEGORY, level, extra_found.get(term)))
@@ -70,11 +66,10 @@ def analyze(text: str, target: Role | str | JobRequirements,
 
     matched = sorted((r for r in results if r.match), key=key)
     missing = sorted((r for r in results if not r.match), key=key)
-    other = sorted((m for sid, m in found.items() if sid not in role.requirements),
+    other = sorted((m for sid, m in found.items() if sid not in job.skills),
                    key=lambda m: skills[m.skill_id].name)
 
     return GapReport(
-        role=role.name,
         score=round(100 * got / total, 1) if total else 0.0,
         must_have_coverage=(sum(1 for r in must if r.match), len(must)),
         matched=matched,
