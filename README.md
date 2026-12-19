@@ -3,6 +3,8 @@
 See how well your resume fits a real job ad: which of the required skills it shows,
 which are missing, and the exact sentence behind each result.
 
+![The result: match score, missing skills and matched skills with evidence](docs/result.jpg)
+
 ## What it does
 
 1. **Add a job ad.** Paste the text, or give a link. Links work with most company career
@@ -14,8 +16,17 @@ which are missing, and the exact sentence behind each result.
 4. **Get the result:** a match score, matched and missing skills, and the sentence from
    the resume or job ad that each one is based on.
 
-Your resume is processed on the computer that runs the app. It is not sent to any
-outside service and the app does not save it to disk.
+![The table of skills read from the job ad](docs/job-skills.jpg)
+
+To see it without your own files, choose **Try an example**: it uses a made-up job ad
+and resume.
+
+## Privacy
+
+Your resume is processed on the computer that runs the app: your own if you run it
+yourself, or the hosting server if you use an online version. The app does not save it
+and does not send it to any other service. If you use a job link, the app downloads that
+page.
 
 ## How it works
 
@@ -72,6 +83,8 @@ checked by a second person. Method, all results and known mistakes: [eval/README
 app.py             the Streamlit page
 skillgap/          reading files and job ads, matching, scoring
   data/            skills and tools the app knows
+docs/              screenshots
+samples/           the made-up job ad and resume for the example
 eval/              labelled test data and accuracy scripts
 tests/             automated tests
 ```

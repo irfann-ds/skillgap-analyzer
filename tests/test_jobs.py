@@ -1,6 +1,7 @@
 """Job-description parsing and fetching (offline; semantic layer covered by eval/evaluate_jobs.py)."""
 
 import io
+from pathlib import Path
 
 import pytest
 import requests
@@ -201,3 +202,12 @@ def test_endless_redirect_stops(monkeypatch):
     _fake_site(monkeypatch, {"http://93.184.215.14/job": "/job"})
     with pytest.raises(JobFetchError, match="too many"):
         fetch_job("http://93.184.215.14/job")
+
+
+def test_example_shows_matched_and_missing_skills():
+    m = HybridMatcher(use_semantic=False)
+    job = JobParser(alias=m.alias).parse(Path("samples/job.txt").read_text(encoding="utf-8"))
+    report = analyze(Path("samples/resume.txt").read_text(encoding="utf-8"), job, m)
+    assert {"pytorch", "sql", "docker"} <= {r.skill_id for r in report.matched}
+    assert {"kubernetes", "extra:Snowflake"} <= {r.skill_id for r in report.missing}
+    assert not {"java", "extra:Tableau"} & {r.skill_id for r in report.matched + report.missing}

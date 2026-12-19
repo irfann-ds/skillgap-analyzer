@@ -1,0 +1,21 @@
+Junior Machine Learning Engineer
+Example company, Berlin
+
+About us
+We are a made-up company that helps online shops answer customer questions.
+Our platform team works with Java.
+
+Requirements
+- Strong Python and SQL skills
+- Experience with PyTorch or a similar framework
+- You have built and tested CI/CD pipelines
+- Docker and Kubernetes in production
+- Experience with data tools (Snowflake, Airflow)
+
+Nice to have
+- Experience with retrieval-augmented generation (RAG)
+- AWS
+
+Benefits
+- 30 days of holiday
+- Budget for a Tableau course

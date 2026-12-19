@@ -1,0 +1,21 @@
+Sam Sample (made-up person)
+Computer science student, Berlin
+
+EXPERIENCE
+Working student, Data Team, Sample Shop GmbH, 2025 - today
+- Trained an image classifier in PyTorch that sorts product photos into 12 groups
+- Set up automatic builds and deployments, so every change is tested before release
+- Wrote Airflow jobs that load daily sales data into PostgreSQL
+
+Intern, Demo Analytics, 2024
+- Built weekly sales reports with SQL and Excel
+- Moved a small web service into Docker containers
+
+PROJECTS
+Study helper: a chatbot that looks up passages in lecture notes and uses them to answer questions
+
+EDUCATION
+B.Sc. Computer Science, Example University, 2023 - 2026
+
+SKILLS
+SQL, PyTorch, Docker, Git, Excel

@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -11,6 +12,9 @@ from skillgap.jobparse import JobParser, JobRequirements
 from skillgap.matcher import HybridMatcher
 
 st.set_page_config(page_title="Skill Gap Analyzer")
+
+SAMPLES = Path(__file__).parent / "samples"
+EXAMPLE = "Try an example"
 
 METHOD_LABEL = {
     "alias": "named in resume",
@@ -90,7 +94,7 @@ def edit_requirements(job: JobRequirements, text: str) -> JobRequirements:
 
 st.header("Match your resume to a job")
 st.subheader("1. The job")
-mode = st.radio("How do you want to add the job description?", ["Paste the text", "Link to the job ad"],
+mode = st.radio("How do you want to add the job description?", ["Paste the text", "Link to the job ad", EXAMPLE],
                 horizontal=True, label_visibility="collapsed")
 job_title, job_text = "", ""
 if mode == "Link to the job ad":
@@ -105,6 +109,11 @@ if mode == "Link to the job ad":
                            f"({len(job_text.split())} words).")
             except JobFetchError as e:
                 st.error(f"{e}")
+elif mode == EXAMPLE:
+    job_text = (SAMPLES / "job.txt").read_text(encoding="utf-8")
+    st.caption("A made-up job ad and resume, so you can see how it works without using your own.")
+    with st.expander("Show the example job ad"):
+        st.text(job_text)
 else:
     job_text = st.text_area("Job description", height=220,
                             placeholder="Paste the full job description here, including the requirements section.")
@@ -129,16 +138,24 @@ if job_text:
         st.markdown(" · ".join(sections) or "_No headings found, every line was treated as a requirement._")
 
 st.subheader("3. Your resume" if job else "2. Your resume")
-uploaded_file = st.file_uploader("Upload your resume (PDF or DOCX)", type=["pdf", "docx"])
+if mode == EXAMPLE:
+    filename, data = "resume.txt", (SAMPLES / "resume.txt").read_bytes()
+    with st.expander("Show the example resume"):
+        st.text(data.decode("utf-8"))
+else:
+    uploaded_file = st.file_uploader("Upload your resume (PDF or DOCX)", type=["pdf", "docx"])
+    st.caption("Privacy: your resume is sent to the computer running this app and used only to work out "
+               "your result. The app does not save it or share it.")
+    filename, data = (uploaded_file.name, uploaded_file.getvalue()) if uploaded_file else ("", None)
 
-if job and uploaded_file:
+if job and data is not None:
     if not job.skills and not job.extra_terms:
         st.info("Add at least one skill to the table above to see your match.")
         st.stop()
 
     with st.spinner("Reading resume..."):
         try:
-            text = extract_text(uploaded_file.getvalue(), uploaded_file.name)
+            text = extract_text(data, filename)
         except UnsupportedFileError as e:
             st.error(f"{e}")
             st.stop()
@@ -192,5 +209,5 @@ if job and uploaded_file:
             "Automated hiring filters (ATS) often only look for exact names. If a skill was matched "
             "*in other words*, also name it explicitly in your resume."
         )
-elif uploaded_file and not job_text:
+elif data is not None and not job_text:
     st.info("Add the job description above to see your match.")
