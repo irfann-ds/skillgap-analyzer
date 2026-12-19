@@ -1,4 +1,8 @@
-"""Recognise well-known tools that are not part of the skill taxonomy."""
+"""Find tool names that are not part of the skill taxonomy.
+
+`find_tools` knows the names in tools.yaml. `find_listed_tools` picks up unknown
+ones from lists such as "(AlphaFold, RFdiffusion, Rosetta)".
+"""
 
 from __future__ import annotations
 
@@ -8,12 +12,26 @@ from pathlib import Path
 
 import yaml
 
+from .matcher import alias_pattern, is_keyword_list
 from .taxonomy import Skill
 
 PATH = Path(__file__).parent / "data" / "tools.yaml"
 CATEGORY = "tool"
 # 'Go' and 'Golang', 'Spark' and 'Apache Spark' are one tool; the short name is shown.
 _SAME = {"Golang": "Go", "Apache Spark": "Spark", "Ruby on Rails": "Rails", "GitHub Copilot": "Copilot"}
+
+_LIST = re.compile(r"\(([^()]{3,200})\)|\b(?:e\.g\.?|eg\.|such as|like|including|incl\.?)\s*:?\s*([^.;()]{3,200})", re.I)
+# "dashboards in Looker or Tableau", "built with React and Next.js"
+_NAMED_SEQ = re.compile(r"\b(?:in|with|using|via|on)\s+([A-Z][\w.+#-]*(?:\s*(?:,|/|\bor\b|\band\b)\s*[A-Z][\w.+#-]*)+)")
+
+_GENERIC = {
+    "rest", "devops", "sre", "ai", "ml", "ui", "ux", "api", "apis", "saas",
+    "experience", "knowledge", "skills", "ability", "understanding", "communication", "english",
+    "german", "teamwork", "problem solving", "degree", "bachelor", "master", "phd", "years",
+    "etc", "others", "similar", "equivalent", "and more", "the like", "frameworks", "tools",
+    "languages", "databases", "platforms", "libraries", "other", "related field", "computer science",
+    "mathematics", "physics", "engineering", "written", "verbal", "spoken",
+}
 
 
 @lru_cache
@@ -43,10 +61,8 @@ def tool_skill(term: str, category: str = CATEGORY) -> Skill:
 
 @lru_cache
 def _patterns():
-    from .matcher import _alias_pattern
-
     tools, ambiguous = load_tools()
-    clear = [(_SAME.get(name, name), _alias_pattern(a, False)) for name, al in tools.items() for a in al]
+    clear = [(_SAME.get(name, name), alias_pattern(a, False)) for name, al in tools.items() for a in al]
     unsure = [(name, re.compile(rf"(?<![\w+#&.-]){name}(?![\w+#&-])")) for name in sorted(ambiguous)]
     return clear, unsure
 
@@ -54,7 +70,7 @@ def _patterns():
 def find_tools(line: str, other_tech: bool = False) -> list[str]:
     """Tools named in a line. `other_tech`: the line also names a taxonomy technology."""
     clear, unsure = _patterns()
-    hits = []   # (start, end, name)
+    hits = []
     for name, pat in clear:
         hits += [(m.start(), m.end(), name) for m in pat.finditer(line)]
     context = other_tech or bool(hits)
@@ -75,3 +91,64 @@ def find_tools(line: str, other_tech: bool = False) -> list[str]:
             continue
         taken.append((s, e, name))
     return list(dict.fromkeys(name for _, _, name in sorted(taken)))
+
+
+def _distinctive(term: str, named_tech: set[str]) -> bool:
+    """Clearly a product name: a known technology, or capitals/symbols inside the
+    word (AlphaFold, RFdiffusion, C++). Plain acronyms (ARR, CRR) do not count."""
+    if re.fullmatch(r"[A-Z]{2,}s", term):   # plural acronym: PDFs, KPIs
+        return False
+    return term.lower() in named_tech or bool(find_tools(term, other_tech=True)) \
+        or bool(re.search(r"[a-z][A-Z]|[A-Z]{2,}[a-z]|[+#]", term))
+
+
+def _tool_like(term: str, known: set[str]) -> bool:
+    """AlphaFold, dbt-core, C++, GPT-4: internal capitals, digits or symbols."""
+    inner = term[1:] if len(term) > 1 else term
+    return term.lower() in known or bool(re.search(r"[a-z][A-Z]|[A-Z]{2,}|\d|[.+#]", inner))
+
+
+def _proper(term: str, known: set[str]) -> bool:
+    """Tool names are capitalised mid-sentence; generic topics ('benchmarks') are not."""
+    return term[0].isupper() or _tool_like(term, known)
+
+
+def _split_items(fragment: str) -> list[str]:
+    fragment = re.sub(r"^\s*(e\.g\.?|eg\.|i\.e\.?|such as|like|including)\s*,?\s*", "", fragment, flags=re.I)
+    fragment = re.sub(r"\bA/B[- ](tests?|testing)\b", "", fragment, flags=re.I)
+    items = []
+    for c in re.split(r",|/|;|\||\bor\b|\band\b|\betc\b", fragment):
+        term = re.sub(r"^.*\b(?:like|such as)\s+", "", c).strip(" .:()-•*\"'")   # 'frameworks like X'
+        if term:
+            items.append(term)
+    return items
+
+
+def find_listed_tools(line: str, known: set[str], named_tech: set[str] = frozenset()) -> list[str]:
+    """Tool names from explicit lists, e.g. '(AlphaFold, RFdiffusion, Rosetta)'.
+
+    A list only counts when at least half of its items (and 2+) look like names and
+    at least one clearly is a product. Then its other capitalised items are taken too
+    ('Rosetta' rides along with 'AlphaFold'). Lists of topics like '(Training,
+    Evaluation)' have no clear product name and are ignored.
+    """
+    lists = [m.group(1) or m.group(2) for m in _LIST.finditer(line)]
+    lists += [m.group(1) for m in _NAMED_SEQ.finditer(line)]
+    if is_keyword_list(line):
+        lists.append(line.split(":", 1)[-1])
+    out: list[str] = []
+    for frag in lists:
+        items = [t for t in _split_items(frag) if len(t.split()) <= 3 and re.match(r"^[A-Za-z][\w.+#\- ]*$", t)]
+        n_proper = sum(_proper(t, known) for t in items)
+        if len(items) < 2 or n_proper < 2 or n_proper * 2 < len(items):
+            continue
+        if not any(_distinctive(t, named_tech) for t in items):
+            continue
+        for t in items:
+            low = t.lower()
+            if low in known or low in _GENERIC or re.search(r"\b(years?|experience|knowledge|ability|skills?)\b", low):
+                continue
+            if not all(w[0].isupper() or _tool_like(w, known) for w in t.split()) and not find_tools(t):
+                continue   # 'GPU acceleration', 'orchestration': a topic, not a name
+            out.append(t)
+    return out

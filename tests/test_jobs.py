@@ -1,11 +1,17 @@
 """Job-description parsing and fetching (offline; semantic layer covered by eval/evaluate_jobs.py)."""
 
+import io
+
 import pytest
+import requests
+from urllib3 import HTTPResponse
 
 from skillgap.analyze import analyze
-from skillgap.jobfetch import JobFetchError, _check_url, html_to_text, parse_job_page
-from skillgap.jobparse import JobParser, _extra_terms, classify_heading, line_level, split_sections
+from skillgap.jobfetch import JobFetchError, _check_url, fetch_job, html_to_text, parse_job_page
+from skillgap.jobparse import JobParser
 from skillgap.matcher import AliasMatcher, HybridMatcher
+from skillgap.sections import classify_heading, line_level
+from skillgap.tools import find_listed_tools
 
 JD = """Data Engineer
 About us
@@ -54,10 +60,10 @@ def test_sections_ignore_company_and_benefits(parser):
 
 def test_extra_terms_need_tool_names():
     known = set()
-    assert _extra_terms("Hands-on use of tools (e.g. AlphaFold, RFdiffusion, Rosetta)", known) == ["AlphaFold", "RFdiffusion", "Rosetta"]
-    assert _extra_terms("Benchmarks and evals for design tasks (capabilities and safety)", known) == []
-    assert _extra_terms("Model data in our warehouse (dbt, Snowflake, BigQuery)", known) == ["dbt", "Snowflake", "BigQuery"]
-    assert _extra_terms("Applied AI Engineer (Molecular Design)", known) == []
+    assert find_listed_tools("Hands-on use of tools (e.g. AlphaFold, RFdiffusion, Rosetta)", known) == ["AlphaFold", "RFdiffusion", "Rosetta"]
+    assert find_listed_tools("Benchmarks and evals for design tasks (capabilities and safety)", known) == []
+    assert find_listed_tools("Model data in our warehouse (dbt, Snowflake, BigQuery)", known) == ["dbt", "Snowflake", "BigQuery"]
+    assert find_listed_tools("Applied AI Engineer (Molecular Design)", known) == []
 
 
 def test_word_forms_are_not_typos():
@@ -154,3 +160,44 @@ def test_ideally_in_brackets_is_about_the_example(parser):
 
 def test_programming_language_is_not_r(parser):
     assert "r-lang" not in parser.parse("Requirements\n- Deep knowledge of a programming language").skills
+
+
+def _fake_site(monkeypatch, pages):
+    """Serve `pages` ({url: redirect target or page text}) and record what was requested."""
+    asked = []
+
+    def get(url, **kwargs):
+        assert kwargs["allow_redirects"] is False
+        asked.append(url)
+        resp = requests.Response()
+        target = pages[url]
+        if target.startswith(("http", "/")):
+            resp.status_code = 302
+            resp.headers["location"] = target
+            resp.raw = io.BytesIO(b"")
+        else:
+            resp.status_code = 200
+            resp.raw = HTTPResponse(io.BytesIO(target.encode()), preload_content=False)
+        return resp
+
+    monkeypatch.setattr("skillgap.jobfetch.requests.get", get)
+    return asked
+
+
+def test_redirect_to_private_address_is_blocked(monkeypatch):
+    asked = _fake_site(monkeypatch, {"http://93.184.215.14/job": "http://127.0.0.1/admin"})
+    with pytest.raises(JobFetchError, match="private"):
+        fetch_job("http://93.184.215.14/job")
+    assert asked == ["http://93.184.215.14/job"]
+
+
+def test_normal_redirect_is_followed(monkeypatch):
+    page = "<html><body><article><p>" + "We need a Python developer. " * 30 + "</p></article></body></html>"
+    _fake_site(monkeypatch, {"http://93.184.215.14/job": "/jobs/1", "http://93.184.215.14/jobs/1": page})
+    assert "Python developer" in fetch_job("http://93.184.215.14/job").text
+
+
+def test_endless_redirect_stops(monkeypatch):
+    _fake_site(monkeypatch, {"http://93.184.215.14/job": "/job"})
+    with pytest.raises(JobFetchError, match="too many"):
+        fetch_job("http://93.184.215.14/job")

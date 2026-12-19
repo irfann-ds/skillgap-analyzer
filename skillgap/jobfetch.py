@@ -17,7 +17,7 @@ import json
 import re
 import socket
 from dataclasses import dataclass
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 import trafilatura
@@ -25,6 +25,7 @@ from lxml import html as lxml_html
 
 MAX_BYTES = 3_000_000
 TIMEOUT = 15
+MAX_REDIRECTS = 5
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 SkillGapAnalyzer",
@@ -65,11 +66,22 @@ def _check_url(url: str) -> str:
     return url
 
 
+def _get(url: str) -> requests.Response:
+    """Follow redirects by hand: a public link may redirect to a private address."""
+    for _ in range(MAX_REDIRECTS + 1):
+        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT, stream=True, allow_redirects=False)
+        if not resp.is_redirect:
+            return resp
+        resp.close()
+        url = _check_url(urljoin(url, resp.headers["location"]))
+    raise JobFetchError("That link redirects too many times.")
+
+
 def fetch_job(url: str) -> JobPosting:
     url = _check_url(url)
     host = urlparse(url).hostname or ""
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT, stream=True, allow_redirects=True)
+        resp = _get(url)
         resp.raise_for_status()
         raw = resp.raw.read(MAX_BYTES + 1, decode_content=True)
     except requests.RequestException as e:

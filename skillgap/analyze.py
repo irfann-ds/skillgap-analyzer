@@ -17,19 +17,19 @@ class SkillResult:
     skill_id: str
     name: str
     category: str
-    level: str               # "must" | "nice"
-    match: Match | None      # None = missing
-    required_by: str = ""    # the job-ad sentence that asked for it
+    level: str
+    match: Match | None  # None if the resume does not show it
+    required_by: str = ""
 
 
 @dataclass
 class GapReport:
     role: str
-    score: float                              # weighted coverage, 0-100
-    must_have_coverage: tuple[int, int]       # (found, total)
+    score: float
+    must_have_coverage: tuple[int, int]  # (found, total)
     matched: list[SkillResult] = field(default_factory=list)
     missing: list[SkillResult] = field(default_factory=list)
-    other_skills: list[Match] = field(default_factory=list)   # found, but not asked for
+    other_skills: list[Match] = field(default_factory=list)
 
 
 def find_terms(text: str, terms: list[str]) -> dict[str, Match]:
@@ -64,7 +64,10 @@ def analyze(text: str, target: Role | str | JobRequirements,
     must = [r for r in results if r.level == "must"]
 
     order = {"must": 0, "nice": 1}
-    key = lambda r: (order[r.level], r.category == EXTRA_CATEGORY, r.category, r.name.lower())  # noqa: E731
+
+    def key(r: SkillResult):
+        return order[r.level], r.category == EXTRA_CATEGORY, r.category, r.name.lower()
+
     matched = sorted((r for r in results if r.match), key=key)
     missing = sorted((r for r in results if not r.match), key=key)
     other = sorted((m for sid, m in found.items() if sid not in role.requirements),

@@ -1,19 +1,14 @@
 import hashlib
-import os
-import sys
 
 import pandas as pd
 import streamlit as st
 
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, PROJECT_ROOT)
-
-from skillgap.analyze import EXTRA_CATEGORY, analyze  # noqa: E402
-from skillgap.extract import UnsupportedFileError, extract_text  # noqa: E402
-from skillgap.jobedit import SKIP, apply_rows, to_rows  # noqa: E402
-from skillgap.jobfetch import JobFetchError, fetch_job  # noqa: E402
-from skillgap.jobparse import JobParser, JobRequirements  # noqa: E402
-from skillgap.matcher import HybridMatcher  # noqa: E402
+from skillgap.analyze import EXTRA_CATEGORY, analyze
+from skillgap.extract import UnsupportedFileError, extract_text
+from skillgap.jobedit import SKIP, apply_rows, to_rows
+from skillgap.jobfetch import JobFetchError, fetch_job
+from skillgap.jobparse import JobParser, JobRequirements
+from skillgap.matcher import HybridMatcher
 
 st.set_page_config(page_title="Skill Gap Analyzer")
 
@@ -23,7 +18,7 @@ METHOD_LABEL = {
     "implied": "implied",
     "semantic": "described in other words",
 }
-LEVEL_TAG = {"must": "🔴 must-have", "nice": "⚪ nice-to-have"}
+LEVEL_TAG = {"must": "must-have", "nice": "nice-to-have"}
 LEVEL_OPTIONS = {"must": "Must-have", "nice": "Nice-to-have", SKIP: "Not needed"}
 
 
@@ -75,7 +70,7 @@ def edit_requirements(job: JobRequirements, text: str) -> JobRequirements:
         [(name, LEVEL_OPTIONS[level], why) for name, level, why in to_rows(job)],
         columns=["Skill", "Importance", "Where in the ad"], dtype="object",
     )
-    # Tall enough for every row plus a few added ones, so the empty "add" row stays visible.
+    # room for a few added rows, so the empty one at the end stays visible
     edited = st.data_editor(
         table, key=key, num_rows="dynamic", hide_index=True, width="stretch",
         height=35 * (len(table) + 4) + 3,
@@ -93,8 +88,7 @@ def edit_requirements(job: JobRequirements, text: str) -> JobRequirements:
     return apply_rows(job, [(n, to_level.get(lvl)) for n, lvl in zip(edited["Skill"], edited["Importance"])])
 
 
-# === Page: resume vs job description ===
-st.header("📄 Match your resume to a job")
+st.header("Match your resume to a job")
 st.subheader("1. The job")
 mode = st.radio("How do you want to add the job description?", ["Paste the text", "Link to the job ad"],
                 horizontal=True, label_visibility="collapsed")
@@ -110,7 +104,7 @@ if mode == "Link to the job ad":
                 st.success(f"Read **{job_title or 'job ad'}**{f' at {company}' if company else ''} "
                            f"({len(job_text.split())} words).")
             except JobFetchError as e:
-                st.error(f"❌ {e}")
+                st.error(f"{e}")
 else:
     job_text = st.text_area("Job description", height=220,
                             placeholder="Paste the full job description here, including the requirements section.")
@@ -146,13 +140,15 @@ if job and uploaded_file:
         try:
             text = extract_text(uploaded_file.getvalue(), uploaded_file.name)
         except UnsupportedFileError as e:
-            st.error(f"❌ {e}")
+            st.error(f"{e}")
             st.stop()
         except Exception as e:  # damaged or encrypted files
-            st.error(f"❌ Could not read this file: {e}")
+            st.error(f"Could not read this file: {e}")
             st.stop()
     if len(text) < 200:
-        st.warning("Very little text was found in your resume. If it is a scanned PDF, export it as a text PDF instead.")
+        st.error("We could not read enough text from your resume, so there is no score. "
+                 "If it is a scanned PDF, please upload a text PDF or a DOCX instead.")
+        st.stop()
 
     with st.spinner("Comparing..."):
         report = analyze(text, job, get_matcher())
@@ -165,14 +161,14 @@ if job and uploaded_file:
     c3.metric("Skills to work on", len(report.missing))
     st.caption("Score weights must-have skills ×2 and nice-to-have ×1.")
 
-    st.markdown("### ❌ Missing skills")
+    st.markdown("### Missing skills")
     if report.missing:
         for res in report.missing:
             show_skill(res, job.added)
     else:
         st.write("Your resume covers everything this job asks for!")
 
-    st.markdown("### ✅ Matched skills")
+    st.markdown("### Matched skills")
     if report.matched:
         for res in report.matched:
             show_skill(res, job.added)

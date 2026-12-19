@@ -7,7 +7,7 @@ import pytest
 from docx import Document
 
 from skillgap.extract import chunk, extract_text, fix_broken_ligatures
-from skillgap.matcher import AliasMatcher, _is_keyword_list, add_implied
+from skillgap.matcher import AliasMatcher, is_keyword_list, add_implied
 from skillgap.taxonomy import list_roles, load_role, load_skills
 
 
@@ -39,8 +39,8 @@ def test_implied_keeps_evidence(alias):
 
 
 def test_keyword_list_detection():
-    assert _is_keyword_list("Skills: Python, SQL, Docker, AWS, Git")
-    assert not _is_keyword_list("Built a search feature, then tuned it, which cut latency by half")
+    assert is_keyword_list("Skills: Python, SQL, Docker, AWS, Git")
+    assert not is_keyword_list("Built a search feature, then tuned it, which cut latency by half")
 
 
 def test_ligature_repair():

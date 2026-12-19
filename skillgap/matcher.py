@@ -27,19 +27,18 @@ FUZZY_CUTOFF = 90
 @dataclass(frozen=True)
 class Match:
     skill_id: str
-    method: str       # "alias" | "fuzzy" | "implied" | "semantic"
-    score: float      # 1.0 for alias, 0-1 for fuzzy/semantic
-    term: str         # the alias that matched, or the skill name for semantic
-    evidence: str     # the resume sentence it came from
+    method: str  # alias, fuzzy, implied or semantic
+    score: float
+    term: str
+    evidence: str
 
 
-# ---------------------------------------------------------------- layer 1
 _SEP = r"[\s\-_./]?"
 _LEFT = r"(?<![\w+#&])"
 _RIGHT = r"(?![\w+#&])"
 
 
-def _alias_pattern(alias: str, case_sensitive: bool) -> re.Pattern:
+def alias_pattern(alias: str, case_sensitive: bool) -> re.Pattern:
     tokens = [t for t in re.split(r"[\s\-_]+", alias.strip()) if t]
     body = _SEP.join(re.escape(t) for t in tokens)
     return re.compile(_LEFT + body + _RIGHT, 0 if case_sensitive else re.IGNORECASE)
@@ -53,11 +52,11 @@ class AliasMatcher:
         self._known = {a.lower() for s in self.skills.values() for a in (*s.aliases, *s.cs_aliases)}
         for s in self.skills.values():
             for a in s.aliases:
-                self._patterns.append((s.id, a, _alias_pattern(a, False)))
+                self._patterns.append((s.id, a, alias_pattern(a, False)))
                 if len(a) >= FUZZY_MIN_LEN and len(a.split()[0]) > 1:   # 'r programming' is too close to 'programming'
                     self._fuzzy.append((s.id, a.lower(), len(a.split())))
             for a in s.cs_aliases:
-                self._patterns.append((s.id, a, _alias_pattern(a, True)))
+                self._patterns.append((s.id, a, alias_pattern(a, True)))
 
     def match(self, text: str, fuzzy: bool = True) -> dict[str, Match]:
         found: dict[str, Match] = {}
@@ -107,14 +106,13 @@ def add_implied(found: dict[str, Match], skills: dict[str, Skill]) -> dict[str, 
     return found
 
 
-def _is_keyword_list(sentence: str) -> bool:
+def is_keyword_list(sentence: str) -> bool:
     """'Skills: Python, SQL, Docker, ...' lines belong to layer 1; embeddings of
     keyword soup match almost everything a little."""
     parts = [p for p in re.split(r"[,|;•·]", sentence) if p.strip()]
     return len(parts) >= 4 and sum(len(p.split()) for p in parts) / len(parts) <= 3
 
 
-# ---------------------------------------------------------------- layer 2
 class SemanticMatcher:
     """Lazy-loads the embedding model on first use (~90 MB download once)."""
 
@@ -148,7 +146,7 @@ class SemanticMatcher:
         so the same scores can be reused when tuning it.
         """
         self._load()
-        sentences = [c for c in chunk(text, min_words=4) if not _is_keyword_list(c)]
+        sentences = [c for c in chunk(text, min_words=4) if not is_keyword_list(c)]
         if not sentences:
             return {}
         emb = self._model.encode(sentences, normalize_embeddings=True, convert_to_tensor=True)
@@ -166,7 +164,6 @@ class SemanticMatcher:
         return out
 
 
-# ---------------------------------------------------------------- hybrid
 class HybridMatcher:
     def __init__(self, threshold: float = DEFAULT_THRESHOLD, use_semantic: bool = True):
         self.skills = load_skills()

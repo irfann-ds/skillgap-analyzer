@@ -39,7 +39,7 @@ Needs Python 3.12.
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run frontend/app1.py
+streamlit run app.py
 ```
 
 The language model (about 90 MB) is downloaded the first time you run an analysis.
@@ -69,7 +69,7 @@ checked by a second person. Method, all results and known mistakes: [eval/README
 ## Project layout
 
 ```
-frontend/app1.py   the Streamlit page
+app.py             the Streamlit page
 skillgap/          reading files and job ads, matching, scoring
   data/            skills and tools the app knows
 eval/              labelled test data and accuracy scripts
