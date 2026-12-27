@@ -95,7 +95,7 @@ commit a50112b.
 - On the real test resumes the semantic layer now adds nothing over names and typos.
   It still helps on synthetic resumes that describe skills without naming them.
 - Known mistakes left alone: other meanings of short names ("AWS" = Action Word
-  Script, "S3" = service no. 3), "Java Script", "test cases" not counted as testing.
+  Script, "S3" = service no. 3), "test cases" not counted as testing.
 - These resumes are mostly older IT and analyst ones, with little AI/LLM work.
 - `private_resumes.yaml` (git-ignored) adds your own files to the report.
 

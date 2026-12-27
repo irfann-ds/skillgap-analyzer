@@ -63,7 +63,7 @@ rest were opened only after the code was frozen, to compare the old and new vers
 
 | Of the skills the app shows, how many are right? | Before | After |
 |---|---|---|
-| 1,132 unseen resumes from all kinds of jobs, all 265 skills checked | 69% | 83% |
+| 1,132 unseen resumes from all kinds of jobs (all skills checked: 319 before, 265 after) | 69% | 83% |
 | Unseen job ads, skills matched by name (150 checked) | | 92% |
 | Unseen job ads, skills matched by meaning (120 checked) | | 86% |
 | Unseen job ads, other tool names (150 checked) | | 85% |
