@@ -83,7 +83,7 @@ synthetic resumes 88.2%, synthetic ads 90.5%. The stricter matching lowers recal
 synthetic sets, which describe many skills without naming them.
 
 10 anonymised resumes from a CC0 collection (see `real_resumes.yaml`). "Before" is
-commit a50112b.
+commit c82b8d4.
 
 | | Precision before | after | Recall before | after | F1 before | after |
 |---|---|---|---|---|---|---|
@@ -111,7 +111,7 @@ commit a50112b.
 
 24 ads from 21 companies (Greenhouse, Lever, Ashby and company career sites),
 labelled by hand from the text before the parser saw them. "Before" is the parser
-as of commit a50112b. The honest estimate is **fresh 2**: nothing was changed
+as of commit c82b8d4. The honest estimate is **fresh 2**: nothing was changed
 because of it.
 
 | 6 ads each | Skills F1 before | after | Tool names F1 before | after |
