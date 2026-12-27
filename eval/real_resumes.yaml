@@ -1,6 +1,6 @@
 # Real resumes from a public-domain (CC0) collection of anonymised resume examples:
 # https://huggingface.co/datasets/opensporks/resumes (from livecareer.com).
-# Labelled by hand from the text before the matcher was run on them.
+# Labelled from the text before the matcher was run on them.
 #   row    : row number in the dataset; the text is cached in eval/real_resumes_text/ (git-ignored)
 #   labels : as in dataset.yaml
 #   maybe  : debatable; never counted as right or wrong

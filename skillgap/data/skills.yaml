@@ -13,8 +13,6 @@
 #   examples     extra phrasings for layer 2, written generically (not copied from eval resumes)
 #   needs        pattern a sentence must contain before a layer 2 match counts
 #   implies      other skill ids this one proves (PyTorch => Python)
-#
-# Draft written with an LLM, to be reviewed by hand.
 
 skills:
   # ---------- Programming & tools ----------

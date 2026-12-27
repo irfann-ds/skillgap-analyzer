@@ -6,6 +6,7 @@ Levels: must, nice, or skip (company info, benefits, legal text).
 from __future__ import annotations
 
 import re
+from typing import Callable
 
 _SKIP = re.compile(
     r"\b(benefits?|perks|what['’]s in it for you|what we offer|we offer|our offer|compensation|salary|pay range|logistics|"
@@ -29,7 +30,8 @@ _NICE = re.compile(
 _MUST_FIRST = re.compile(r"\b(you should apply|apply if|(great|good|right) (fit|match)|you.ll be great)\b", re.I)
 _MUST = re.compile(
     r"\b(requirements?|required|qualifications?|must[- ]haves?|you have|you bring|what you bring|"
-    r"who you are|(what|who) we[’']re looking for|about you|your profile|skills|experience|good fit|responsibilit(y|ies)|what you('| wi)ll do|"
+    r"who you are|(what|who) we[’']re looking for|about you|your profile|skills|experience|good fit|responsibilit(y|ies)|"
+    r"what you('| wi)ll do|"
     r"the role|your role|tasks|you will|key duties|anforderungen|dein profil|ihr profil|aufgaben)\b", re.I)
 _LINE_NICE = re.compile(
     r"\b(nice[- ]to[- ]have|is a (big )?plus|are a (big )?plus|a plus\b|bonus|preferred|ideally|"
@@ -68,18 +70,25 @@ def classify_heading(heading: str) -> str:
     return "unknown"
 
 
-def split_sections(text: str) -> list[tuple[str, str, list[str]]]:
+def split_sections(text: str, names_skill: Callable[[str], bool]) -> list[tuple[str, str, list[str]]]:
     """Return (heading, level, lines) per section.
 
-    An unknown heading keeps the level of the section before it.
+    An unknown heading keeps the level of the section before it. Text copied from a web page
+    often loses its bullets, and then short items look like headings. So a line that names a
+    skill is an item, and without any bullets an unknown line is one too. The first line is
+    left out: it is usually the job title.
     """
+    has_bullets = bool(re.search(r"^\s*[-•*–]", text, re.M))
     sections: list[tuple[str, str, list[str]]] = [("(intro)", "must", [])]
-    for raw in text.splitlines():
+    for i, raw in enumerate(text.strip().splitlines()):
         line = raw.strip()
         if not line:
             continue
-        if _is_heading(line):
-            level = classify_heading(line)
+        level = classify_heading(line) if _is_heading(line) else None
+        if i > 0 and level not in (None, "skip") and not line.endswith(":"):
+            if names_skill(line) or (level == "unknown" and not has_bullets):
+                level = None
+        if level:
             if level == "unknown":
                 prev = sections[-1][1]
                 level = "must" if prev == "skip" and not _looks_like_company_blurb(line) else prev

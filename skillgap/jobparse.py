@@ -57,9 +57,12 @@ class JobParser:
                 found.append(term)
         return [t for t in dict.fromkeys(found) if not re.search(rf"\b{re.escape(t.lower())}\b", employers)]
 
+    def _names_skill(self, line: str) -> bool:
+        return bool(self.alias.match(line, fuzzy=False) or find_tools(line))
+
     def parse(self, text: str, title: str = "", company: str = "") -> JobRequirements:
         req = JobRequirements(title=title)
-        sections = split_sections(text)
+        sections = split_sections(text, self._names_skill)
         req.sections = [(h, lvl) for h, lvl, _ in sections]
         lines: list[tuple[str, str]] = [
             (part, line_level(part, lvl)) for _, lvl, lns in sections if lvl != "skip"

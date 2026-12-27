@@ -1,4 +1,4 @@
-# Synthetic evaluation resumes with hand-labelled skills (ids from skillgap/data/skills.yaml).
+# Synthetic evaluation resumes with labelled skills (ids from skillgap/data/skills.yaml).
 #
 # labels = every taxonomy skill a recruiter reading the resume would say the
 # candidate has, however it is worded. Skills outside the taxonomy are ignored.
@@ -6,8 +6,7 @@
 # split: dev  -> used to tune the semantic threshold
 #        test -> held out, only used to report final numbers
 #
-# These are written to cover different writing styles and known traps. They are
-# NOT a substitute for real resumes: add anonymised real ones as soon as possible.
+# These cover different writing styles and known traps. For real resumes see real_resumes.yaml.
 
 resumes:
   - id: r01-ai-keywords

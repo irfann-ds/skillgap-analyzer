@@ -78,7 +78,6 @@ def test_german_names():
 
 
 def test_semicolon_ligature_repaired():
-    from skillgap.extract import fix_broken_ligatures
     assert fix_broken_ligatures("Prak;kant, Analy;cs") == "Praktikant, Analytics"
     assert fix_broken_ligatures("Python;SQL") == "Python;SQL"
 
@@ -123,7 +122,7 @@ def test_real_mentions_are_kept(alias, text, skill):
     ("rest-apis", "Configured android phones to access company resources", False),
     ("ai-agents", "Uses AI tools to work faster", False),
     ("ai-agents", "The assistant decides which tools to call", True),
-    ("cloud", "Moved our servers to a hosted platform", True),   # no words needed for this skill
+    ("cloud", "Moved our servers to a hosted platform", True),
 ])
 def test_meaning_match_needs_a_relevant_word(skill, sentence, expected):
     assert may_mean(load_skills()[skill], sentence) is expected

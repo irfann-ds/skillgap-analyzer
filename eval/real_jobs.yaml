@@ -1,4 +1,4 @@
-# Real job ads found on public job boards on 2026-12-19, labelled by hand from the
+# Real job ads found on public job boards on 2026-12-19, labelled from the
 # ad text before the parser was run on them.
 #   must / nice / extra : as in jobs.yaml
 #   maybe               : debatable (skill ids or tool names); never counted as right or wrong
@@ -172,7 +172,7 @@ jobs:
     maybe: [rest-apis, git, OAuth, SSO, SCIM, RBAC]
 
   # fresh2: six more companies, labelled after those fixes and scored once. Nothing has been
-  # changed because of these, so this is the honest estimate. Do not tune on them.
+  # changed because of these, so do not tune on them.
   - id: adyen-fde
     title: Senior AI Engineer (Forward Deployed Engineering)
     split: fresh2

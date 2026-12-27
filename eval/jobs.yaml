@@ -1,4 +1,4 @@
-# Synthetic job descriptions with hand-labelled requirements.
+# Synthetic job descriptions with labelled requirements.
 #   must / nice : taxonomy skill ids the job asks for, at that level
 #   extra       : tool names outside the taxonomy that the job asks for
 # Skills only mentioned in company blurbs, benefits or legal text must NOT be labelled.

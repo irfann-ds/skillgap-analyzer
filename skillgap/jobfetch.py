@@ -1,10 +1,10 @@
 """Fetch a job description from a URL.
 
-Strategy, most reliable first:
-0. Greenhouse, a job board many companies use, offers each ad through a public API.
-1. schema.org JobPosting JSON-LD, which most career sites embed for Google Jobs
+Tried in this order:
+1. Greenhouse, a job board many companies use, offers each ad through a public API.
+2. schema.org JobPosting JSON-LD, which most career sites embed for Google Jobs
    (Greenhouse, Lever, Workday, Personio, SmartRecruiters, StepStone, ...).
-2. Main-content extraction of the page with trafilatura.
+3. Main-content extraction of the page with trafilatura.
 
 Sites that need a login or JavaScript (LinkedIn, Indeed, Glassdoor) usually
 block this; the caller should then ask the user to paste the text.
@@ -23,6 +23,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 import trafilatura
 from lxml import html as lxml_html
+from urllib3.exceptions import HTTPError
 
 MAX_BYTES = 3_000_000
 TIMEOUT = 15
@@ -50,21 +51,23 @@ class JobPosting:
     title: str
     company: str
     text: str
-    source: str   # "greenhouse" | "json-ld" | "page" | "pasted"
-    url: str = ""
+    source: str   # "greenhouse" | "json-ld" | "page"
 
 
 def _check_url(url: str) -> str:
     url = url.strip()
     if "://" not in url:
         url = "https://" + url
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        raise JobFetchError("Please enter a valid http(s) link.") from None
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise JobFetchError("Please enter a valid http(s) link.")
     # Don't let the server be used to reach internal machines (SSRF) once deployed.
     try:
         infos = socket.getaddrinfo(parsed.hostname, None)
-    except socket.gaierror:
+    except (socket.gaierror, UnicodeError):   # UnicodeError: malformed name such as a..b.com
         raise JobFetchError(f"Could not find the website '{parsed.hostname}'.") from None
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
@@ -94,7 +97,7 @@ def fetch_job(url: str) -> JobPosting:
         resp = _get(url)
         resp.raise_for_status()
         raw = resp.raw.read(MAX_BYTES + 1, decode_content=True)
-    except requests.RequestException as e:
+    except (requests.RequestException, HTTPError) as e:   # HTTPError: connection lost while reading
         hint = " This site needs a login, so please paste the job text instead." if any(d in host for d in LOGIN_WALLED) else ""
         raise JobFetchError(f"Could not open the link ({e.__class__.__name__}).{hint}") from None
     if len(raw) > MAX_BYTES:
@@ -104,7 +107,7 @@ def fetch_job(url: str) -> JobPosting:
     except UnicodeDecodeError:
         page = raw.decode(resp.encoding or "utf-8", errors="replace")
 
-    posting = parse_job_page(page, url)
+    posting = parse_job_page(page)
     if len(posting.text) < 300:
         hint = "This site needs a login" if any(d in host for d in LOGIN_WALLED) else "The page had almost no readable text"
         raise JobFetchError(f"{hint}, so please paste the job description text instead.")
@@ -133,18 +136,17 @@ def _from_greenhouse(url: str) -> JobPosting | None:
     except requests.RequestException:
         return None   # fall back to reading the page
     return JobPosting(title=job["title"].strip(), company=job.get("company_name") or "",
-                      text=html_to_text(job["content"]), source="greenhouse", url=url)
+                      text=html_to_text(job["content"]), source="greenhouse")
 
 
-def parse_job_page(page: str, url: str = "") -> JobPosting:
+def parse_job_page(page: str) -> JobPosting:
     job = _from_json_ld(page)
     if job:
-        job.url = url
         return job
     text = trafilatura.extract(page, include_comments=False, include_tables=True, favor_recall=True) or ""
     meta = trafilatura.extract_metadata(page)
     title = (meta.title if meta and meta.title else "") or ""
-    return JobPosting(title=title, company="", text=text.strip(), source="page", url=url)
+    return JobPosting(title=title, company="", text=text.strip(), source="page")
 
 
 def _from_json_ld(page: str) -> JobPosting | None:

@@ -87,7 +87,7 @@ def evaluate(jobs, results):
 
 
 def report(jobs, final, errors: bool) -> None:
-    for name, which in (("DEV", "dev"), ("TEST (held out)", "test"), 
+    for name, which in (("DEV", "dev"), ("TEST (held out)", "test"),
                         ("FRESH 1 (unseen until its bugs were fixed)", "fresh1"),
                         ("FRESH 2 (never used for any change)", "fresh2")):
         split = [j for j in jobs if j["split"] == which]

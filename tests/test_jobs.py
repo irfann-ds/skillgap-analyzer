@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 from urllib3 import HTTPResponse
+from urllib3.exceptions import ProtocolError
 
 from skillgap.analyze import analyze
 from skillgap.jobfetch import JobFetchError, _check_url, fetch_job, html_to_text, parse_job_page
@@ -290,3 +291,41 @@ def test_greenhouse_job_is_read_from_its_api(monkeypatch, url):
     assert (job.title, job.company) == ("Data Engineer", "Acme")
     assert job.text.startswith("We need Python.")
     assert asked == ["https://boards-api.greenhouse.io/v1/boards/acme/jobs/123"]
+
+
+def test_ad_pasted_without_bullets_keeps_its_skills(parser):
+    ad = Path("samples/job.txt").read_text(encoding="utf-8")
+    with_bullets, without = parser.parse(ad), parser.parse(ad.replace("- ", ""))
+    assert without.skills == with_bullets.skills
+    assert without.extra_terms == with_bullets.extra_terms
+
+
+def test_short_lines_without_bullets_keep_their_level(parser):
+    req = parser.parse("Requirements\nPython\nDocker is a plus\nSQL\nNice to have\nExperience with Kubernetes\nTerraform\n"
+                       "About GitLab\nWe use Java")
+    assert req.skills == {"python": "must", "docker": "nice", "sql": "must", "kubernetes": "nice"}
+    assert req.extra_terms == {"Terraform": "nice"}
+
+
+@pytest.mark.parametrize("url", ["https://[bad", "https://a..b.com/job", "http://" + "a" * 70 + ".com"])
+def test_malformed_link_gets_a_friendly_error(url):
+    with pytest.raises(JobFetchError):
+        fetch_job(url)
+
+
+def test_connection_lost_while_reading_gets_a_friendly_error(monkeypatch):
+    class Broken(io.BytesIO):
+        def read(self, *args, **kwargs):
+            raise ProtocolError("Connection broken")
+
+    resp = requests.Response()
+    resp.status_code = 200
+    resp.raw = Broken()
+    monkeypatch.setattr("skillgap.jobfetch.requests.get", lambda url, **kwargs: resp)
+    with pytest.raises(JobFetchError, match="Could not open"):
+        fetch_job("http://93.184.215.14/job")
+
+
+def test_job_title_on_the_first_line_is_not_a_requirement(parser):
+    req = parser.parse("Machine Learning Engineer\nRequirements\nPython\nSQL")
+    assert set(req.skills) == {"python", "sql"}

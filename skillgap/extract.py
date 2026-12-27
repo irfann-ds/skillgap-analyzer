@@ -31,11 +31,6 @@ def extract_text(data: bytes, filename: str) -> str:
     return normalize(text)
 
 
-def extract_file(path: str | Path) -> str:
-    path = Path(path)
-    return extract_text(path.read_bytes(), path.name)
-
-
 def _pdf_text(data: bytes) -> str:
     pages = []
     with pdfplumber.open(io.BytesIO(data)) as pdf:

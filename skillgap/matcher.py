@@ -1,7 +1,6 @@
 """Hybrid skill matcher.
 
 Layer 1 (AliasMatcher): exact alias phrases, then fuzzy matching for typos.
-    Fast, precise and fully explainable.
 Layer 2 (SemanticMatcher): sentence embeddings compare resume sentences with
     skill descriptions, for skills described in other words. Only runs for
     skills layer 1 did not find, and only for skills marked semantic: true.
@@ -149,7 +148,6 @@ class SemanticMatcher:
         self.skills = skills or load_skills()
         self.model_name = model_name
         self._model = None
-        self._skill_ids: list[str] = []
         self._skill_emb = None
 
     def _load(self):
@@ -165,7 +163,6 @@ class SemanticMatcher:
                     texts.append(t)
                     owners.append(s.id)
             self._owners = owners
-            self._skill_ids = [s.id for s in usable]
             self._skill_emb = self._model.encode(texts, normalize_embeddings=True, convert_to_tensor=True)
 
     def scores(self, text: str, skip: Iterable[str] = ()) -> dict[str, Match]:

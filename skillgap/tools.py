@@ -161,7 +161,9 @@ def find_listed_tools(line: str, known: set[str], named_tech: set[str] = frozens
             continue
         for t in items:
             low = t.lower()
-            if low in known or low in _GENERIC or re.fullmatch(r"[A-Z]{2,}s", t) or re.search(r"\b(years?|experience|knowledge|ability|skills?)\b", low):
+            if low in known or low in _GENERIC or re.fullmatch(r"[A-Z]{2,}s", t):
+                continue
+            if re.search(r"\b(years?|experience|knowledge|ability|skills?)\b", low):
                 continue
             if not all(w[0].isupper() or _tool_like(w, known) for w in t.split()) and not find_tools(t):
                 continue   # 'GPU acceleration', 'orchestration': a topic, not a name

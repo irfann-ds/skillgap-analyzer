@@ -40,7 +40,7 @@ def get_job_parser() -> JobParser:
 @st.cache_data(show_spinner=False, ttl=3600)
 def cached_fetch(url: str):
     p = fetch_job(url)
-    return p.title, p.company, p.text, p.source
+    return p.title, p.company, p.text
 
 
 @st.cache_data(show_spinner="Reading the job requirements...", ttl=3600)
@@ -104,7 +104,7 @@ if mode == "Link to the job ad":
     if url:
         with st.spinner("Reading the job ad..."):
             try:
-                job_title, company, job_text, source = cached_fetch(url.strip())
+                job_title, company, job_text = cached_fetch(url.strip())
                 st.success(f"Read **{job_title or 'job ad'}**{f' at {company}' if company else ''} "
                            f"({len(job_text.split())} words).")
             except JobFetchError as e:
